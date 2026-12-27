@@ -3,7 +3,7 @@
  * Shared household bill tracker supporting any number of household members.
  *
  * Google Sheets Structure (Sheet Name: "Bil"):
- * A: ID | B: NamaBil | C: Kategori | D: Jumlah | E: TarikhAkhir | F: Status | G: Pembayar | H: ResitURL | I: Recurrence
+ * A: ID | B: NamaBil | C: Kategori | D: Jumlah | E: TarikhAkhir | F: Status | G: Pembayar | H: ResitURL | I: Recurrence | J: SplitDetails
  *
  * Setup Instructions:
  * 1. Open Google Sheets > Extensions > Apps Script.
@@ -25,7 +25,8 @@ const HEADERS = [
   'Status',
   'Pembayar',
   'ResitURL',
-  'Recurrence'
+  'Recurrence',
+  'SplitDetails'
 ];
 const DRIVE_FOLDER_ID = '1wmMUOFEEwNXDaSoEYBwUEu7LUidwIVLA';
 
@@ -185,6 +186,28 @@ function formatDateValue_(val) {
 }
 
 /**
+ * Serializes SplitDetails (object or JSON string) into a clean JSON string or ''.
+ */
+function serializeSplitDetails_(val) {
+  if (!val) return '';
+  if (typeof val === 'object') {
+    try {
+      return JSON.stringify(val);
+    } catch (err) {
+      return '';
+    }
+  }
+  const s = String(val).trim();
+  if (!s) return '';
+  try {
+    const parsed = JSON.parse(s);
+    return (parsed && typeof parsed === 'object') ? JSON.stringify(parsed) : '';
+  } catch (err) {
+    return '';
+  }
+}
+
+/**
  * Reads all bill rows as an array of objects.
  */
 function listBills_() {
@@ -209,7 +232,8 @@ function listBills_() {
       Status: String(row[5] || 'Unpaid'),
       Pembayar: String(row[6] || 'Shared'),
       ResitURL: String(row[7] || ''),
-      Recurrence: String(row[8] || 'None')
+      Recurrence: String(row[8] || 'None'),
+      SplitDetails: serializeSplitDetails_(row[9])
     });
   }
 
@@ -341,7 +365,8 @@ function handleSaveBill_(data) {
     Status: String(data.Status || 'Unpaid').trim(),
     Pembayar: String(data.Pembayar || 'Shared').trim(),
     ResitURL: String(data.ResitURL || '').trim(),
-    Recurrence: String(data.Recurrence || 'None').trim()
+    Recurrence: String(data.Recurrence || 'None').trim(),
+    SplitDetails: serializeSplitDetails_(data.SplitDetails)
   };
 
   if (!bill.NamaBil) {
@@ -357,7 +382,8 @@ function handleSaveBill_(data) {
     bill.Status,
     bill.Pembayar,
     bill.ResitURL,
-    bill.Recurrence
+    bill.Recurrence,
+    bill.SplitDetails
   ]);
 
   return {
@@ -392,7 +418,8 @@ function handleUpdateBill_(data) {
     Status: data.Status !== undefined ? String(data.Status).trim() : String(current[5] || 'Unpaid'),
     Pembayar: data.Pembayar !== undefined ? String(data.Pembayar).trim() : String(current[6] || 'Shared'),
     ResitURL: data.ResitURL !== undefined ? String(data.ResitURL).trim() : String(current[7] || ''),
-    Recurrence: data.Recurrence !== undefined ? String(data.Recurrence).trim() : String(current[8] || 'None')
+    Recurrence: data.Recurrence !== undefined ? String(data.Recurrence).trim() : String(current[8] || 'None'),
+    SplitDetails: data.SplitDetails !== undefined ? serializeSplitDetails_(data.SplitDetails) : serializeSplitDetails_(current[9])
   };
 
   sheet.getRange(rowNum, 1, 1, HEADERS.length).setValues([[
@@ -404,7 +431,8 @@ function handleUpdateBill_(data) {
     updated.Status,
     updated.Pembayar,
     updated.ResitURL,
-    updated.Recurrence
+    updated.Recurrence,
+    updated.SplitDetails
   ]]);
 
   return {
