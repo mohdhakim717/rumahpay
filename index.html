@@ -1,0 +1,3759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RumahPay" />
+  <meta name="description" content="Offline-capable shared household bill tracker." />
+  <title>RumahPay — Shared Household Bills</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Cpath d='M32 14L14 28v21a3 3 0 003 3h30a3 3 0 003-3V28L32 14z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='23' y='32' width='18' height='12' rx='2.5' fill='%2314B8A6' stroke='%23FFFFFF' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F766E'/%3E%3Cpath d='M96 42L42 84v62a10 10 0 0010 10h88a10 10 0 0010-10V84L96 42z' fill='none' stroke='%23FFFFFF' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='68' y='96' width='56' height='36' rx='8' fill='%2314B8A6' stroke='%23FFFFFF' stroke-width='8'/%3E%3Ccircle cx='108' cy='114' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F6F4F0;
+      --surface: #FFFFFF;
+      --surface-muted: #F9F8F5;
+      --text: #18201E;
+      --text-secondary: #525B58;
+      --text-muted: #8C9491;
+      --border: #E8E4DC;
+      --primary: #1C3833;
+      --primary-rgb: 28, 56, 51;
+      --primary-hover: #152B27;
+      --primary-soft: rgba(28, 56, 51, 0.10);
+      --primary-text: #1C3833;
+      --secondary: #C2784A;
+      --secondary-rgb: 194, 120, 74;
+      --secondary-soft: rgba(194, 120, 74, 0.13);
+      --header-text: #FFFFFF;
+      --paid: #0F766E;
+      --paid-soft: #E6F4F1;
+      --unpaid: #B45309;
+      --unpaid-soft: #FEF3E2;
+      --overdue: #BE123C;
+      --overdue-soft: #FFE8EE;
+      --shared-bg: #EFECE6;
+      --shared-text: #3F3B34;
+      --shadow-sm: 0 2px 6px rgba(24, 32, 30, 0.04);
+      --shadow-md: 0 10px 28px rgba(24, 32, 30, 0.07);
+      --shadow-lg: 0 18px 46px rgba(24, 32, 30, 0.16);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* User-Chosen Background Wallpaper Layer */
+    .bg-wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: var(--bg);
+    }
+
+    .bg-wallpaper-media {
+      position: absolute;
+      inset: -24px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: filter 0.15s ease, background-color 0.2s ease, opacity 0.25s ease;
+    }
+
+    .bg-wallpaper-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(96px + var(--safe-bottom));
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (min-width: 520px) {
+      .app { box-shadow: 0 0 50px rgba(24, 32, 30, 0.09); }
+    }
+
+    /* Header — Minimalist Card-Based */
+    .header {
+      padding: calc(14px + var(--safe-top)) 16px 0;
+      background: transparent;
+    }
+
+    .header-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 16px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--primary);
+      color: var(--header-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.22);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .header-meta-row {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .address-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 4px 8px 4px 4px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .address-bar:active {
+      background: var(--surface-muted);
+    }
+
+    .address-bar svg {
+      flex-shrink: 0;
+      color: var(--secondary);
+    }
+
+    .address-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .address-text.placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .sync-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+      flex-shrink: 0;
+    }
+
+    .sync-dot.offline { background: #F59E0B; }
+    .sync-dot.local { background: var(--secondary); }
+    .sync-dot.syncing {
+      background: var(--primary);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Dashboard Summary */
+    .summary-wrap {
+      padding: 0 16px;
+      margin-top: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px 18px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+      opacity: 0.9;
+    }
+
+    /* Month Switcher */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .month-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .month-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .month-arrow:active {
+      background: #E2E8F0;
+      transform: scale(0.92);
+    }
+
+    .month-arrow:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .month-label {
+      min-width: 122px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .month-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .month-pill {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .month-pill.active {
+      background: var(--primary-soft);
+      border-color: #99F6E4;
+      color: var(--primary-text);
+    }
+
+    .summary-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-total {
+      margin: 4px 0 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .summary-percent {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-text);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      height: 9px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin: 14px 0 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+      border-radius: var(--radius-pill);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-box.paid {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+    }
+
+    .stat-box.unpaid {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+    }
+
+    .stat-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .stat-box.paid .stat-title { color: #047857; }
+    .stat-box.unpaid .stat-title { color: #B45309; }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-box.paid .stat-val { color: #065F46; }
+    .stat-box.unpaid .stat-val { color: #92400E; }
+
+    .payer-strip {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .payer-mini {
+      flex: 1 1 88px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      text-align: center;
+      min-width: 82px;
+    }
+
+    .payer-mini-label {
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .payer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .payer-mini-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Filters */
+    .filters {
+      padding: 16px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .pill-row::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+    }
+
+    .cat-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-filter-select {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .cat-filter-select:focus {
+      border-color: var(--primary);
+    }
+
+    .cat-add-mini {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      border: 1px solid rgba(var(--secondary-rgb), 0.35);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cat-add-mini:active {
+      opacity: 0.8;
+    }
+
+    .inline-custom-cat {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Background Wallpaper Picker */
+    .wp-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #F1EFEA;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .wp-panel {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .wp-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .wp-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(24, 32, 30, 0.18);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .wp-swatch:active {
+      transform: scale(0.92);
+    }
+
+    .wp-swatch.active {
+      box-shadow: 0 0 0 2.5px var(--primary);
+    }
+
+    .wp-color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .color-native {
+      width: 44px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .wp-photo-preview {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .wp-photo-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #E8E4DC;
+      flex-shrink: 0;
+    }
+
+    .wp-blur-row {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .wp-blur-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .rgb-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 2px 0 0;
+    }
+
+    /* Section Header */
+    .list-header {
+      padding: 8px 18px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .list-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .list-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Bill Cards */
+    .bill-list {
+      padding: 4px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bill-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+    }
+
+    .bill-card:active {
+      transform: scale(0.99);
+    }
+
+    .bill-card.is-paid {
+      border-color: rgba(15, 118, 110, 0.2);
+      background: #FCFDFC;
+    }
+
+    .bill-card.is-overdue {
+      border-color: #FECDD3;
+      background: #FFFBFB;
+    }
+
+    .cat-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 20px;
+      align-self: flex-start;
+    }
+
+    .bill-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .bill-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bill-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bill-card.is-paid .bill-name { color: var(--text-secondary); }
+
+    .bill-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bill-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .chip-overdue { background: var(--overdue-soft); color: var(--overdue); }
+    .chip-recurring { background: #F0FDFA; color: var(--primary-text); border: 1px solid #99F6E4; }
+
+    .bill-actions-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .status-toggle:active { transform: scale(0.95); }
+    .status-toggle.paid { background: var(--paid-soft); color: #047857; }
+    .status-toggle.unpaid { background: var(--unpaid-soft); color: #B45309; }
+
+    .receipt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-text);
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+    }
+
+    .receipt-btn:active { background: #CCFBF1; }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed #CBD5E1;
+      border-radius: var(--radius-lg);
+      padding: 34px 20px;
+      text-align: center;
+      margin: 8px 16px;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      font-size: 26px;
+    }
+
+    .empty-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+    .empty-text { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; }
+
+    /* FAB */
+    .fab-container {
+      position: fixed;
+      bottom: calc(18px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 0 18px;
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .fab {
+      pointer-events: auto;
+      height: 54px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--header-text);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(var(--primary-rgb), 0.34);
+      border: 2px solid rgba(var(--secondary-rgb), 0.55);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .fab:active { transform: scale(0.95); background: var(--primary-hover); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #F1F5F9; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #FFF1F2; color: var(--overdue); border: 1px solid #FECDD3; }
+    .btn-danger-solid { background: var(--overdue); color: #FFFFFF; }
+
+    /* Backdrop & Bottom Sheet */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .backdrop.open .sheet { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: #CBD5E1;
+      margin: 10px auto 4px;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      padding: 8px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #F1F5F9;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+    }
+
+    .sheet-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .sheet-footer {
+      padding: 12px 18px calc(14px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 14px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input, .select {
+      width: 100%;
+      height: 46px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .amount-input-wrap { position: relative; }
+
+    .amount-prefix {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .amount-input-wrap .input { padding-left: 44px; font-weight: 700; }
+
+    /* Dynamic Payer Pill Selector */
+    .payer-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .payer-pill-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .payer-pill-btn.active {
+      border-color: currentColor;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Segmented 2-col for Status */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      height: 38px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .seg-btn.active.paid { color: #047857; }
+    .seg-btn.active.unpaid { color: #B45309; }
+
+    .segmented.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .segmented.cols-4 .seg-btn {
+      font-size: 12px;
+      padding: 0 4px;
+    }
+
+    .segmented.cols-4 .seg-btn.active {
+      color: var(--primary-text);
+    }
+
+    /* Settings Section Headings */
+    .settings-section {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-text);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .member-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .member-remove {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.1);
+      color: inherit;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .member-remove:active {
+      background: rgba(15, 23, 42, 0.2);
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 8px 0 0;
+    }
+
+    /* Receipt Upload Box */
+    .receipt-box {
+      border: 1.5px dashed #CBD5E1;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--surface-muted);
+    }
+
+    .receipt-upload-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .upload-btn {
+      height: 42px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .upload-btn:active { background: #F1F5F9; }
+
+    .receipt-preview {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .receipt-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #E2E8F0;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .receipt-info { flex: 1; min-width: 0; }
+    .receipt-status { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .receipt-meta { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .receipt-remove {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--overdue);
+      background: var(--overdue-soft);
+    }
+
+    /* Delete Confirm Inline */
+    .delete-confirm-bar {
+      background: #FFF1F2;
+      border: 1px solid #FECDD3;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #9F1239;
+      font-weight: 600;
+    }
+
+    /* Settings Helpers */
+    .info-card {
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 12.5px;
+      color: #134E4A;
+      margin-bottom: 14px;
+    }
+
+    .info-card strong { display: block; margin-bottom: 3px; }
+
+    .settings-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    details.guide {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: #FFFFFF;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 12px;
+    }
+
+    details.guide summary { font-weight: 700; color: var(--text); cursor: pointer; }
+    details.guide ol { margin: 8px 0 0; padding-left: 18px; line-height: 1.55; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.94);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+
+    .lightbox-top {
+      padding: calc(14px + var(--safe-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #FFFFFF;
+    }
+
+    .lightbox-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lightbox-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .lb-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 10px;
+      object-fit: contain;
+      transition: transform 0.25s ease;
+      transform-origin: center center;
+    }
+
+    .lightbox-img.zoomed { transform: scale(2); cursor: zoom-out; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toast {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      animation: toastIn 0.22s ease;
+    }
+
+    .toast.success { background: #065F46; }
+    .toast.error { background: #9F1239; }
+    .toast.warn { background: #92400E; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Background Wallpaper Layer -->
+  <div class="bg-wallpaper-layer" aria-hidden="true">
+    <div class="bg-wallpaper-media" id="bgWallpaperMedia"></div>
+    <div class="bg-wallpaper-scrim" id="bgWallpaperScrim"></div>
+  </div>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-card">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-title">RumahPay</h1>
+              <div class="brand-sub" id="membersSubtitle">User 1 &amp; User 2</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" id="syncBtn" title="Sync Now" aria-label="Sync Now">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+            </button>
+            <button class="icon-btn" id="settingsBtn" title="Profile &amp; Settings" aria-label="Profile &amp; Settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="header-meta-row">
+          <button type="button" class="address-bar" id="headerAddressBtn" title="Edit House Address" aria-label="Edit House Address">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span class="address-text placeholder" id="headerAddressText">Set house address</span>
+          </button>
+          <div class="sync-banner" id="syncBanner" title="Sync status">
+            <span class="sync-dot local" id="syncDot"></span>
+            <span id="syncText">Local</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Summary -->
+    <section class="summary-wrap" aria-label="Bill Summary">
+      <div class="summary-card">
+        <div class="month-bar">
+          <div class="month-nav">
+            <button type="button" class="month-arrow" id="prevMonthBtn" aria-label="Previous Month">‹</button>
+            <span class="month-label" id="monthLabel">December 2026</span>
+            <button type="button" class="month-arrow" id="nextMonthBtn" aria-label="Next Month">›</button>
+          </div>
+          <div class="month-actions">
+            <button type="button" class="month-pill hidden" id="todayMonthBtn">This Month</button>
+            <button type="button" class="month-pill" id="allMonthsBtn">All</button>
+          </div>
+        </div>
+
+        <div class="summary-total-row">
+          <div>
+            <div class="summary-label">Total Bills</div>
+            <div class="summary-total tabular" id="totalAmount">RM 0.00</div>
+          </div>
+          <div class="summary-percent tabular" id="paidPercent">0% paid</div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="stat-box paid">
+            <div class="stat-title">
+              <span>Paid</span>
+              <span id="paidCount">0 bills</span>
+            </div>
+            <div class="stat-val tabular" id="paidAmount">RM 0.00</div>
+          </div>
+          <div class="stat-box unpaid">
+            <div class="stat-title">
+              <span>Unpaid</span>
+              <span id="unpaidCount">0 bills</span>
+            </div>
+            <div class="stat-val tabular" id="unpaidAmount">RM 0.00</div>
+          </div>
+        </div>
+
+        <div class="payer-strip" id="payerSummaryStrip"></div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="filters" aria-label="Filter Bills">
+      <div class="pill-row" id="statusFilters">
+        <button class="filter-pill active" data-status="All">All</button>
+        <button class="filter-pill" data-status="Unpaid">Unpaid</button>
+        <button class="filter-pill" data-status="Paid">Paid</button>
+        <button class="filter-pill" data-status="Overdue">Overdue</button>
+      </div>
+      <div class="cat-filter-row">
+        <select class="cat-filter-select" id="categoryFilterSelect" aria-label="Filter by category"></select>
+        <button type="button" class="cat-add-mini" id="manageCatsShortcutBtn">+ Category</button>
+      </div>
+    </section>
+
+    <!-- Bill List -->
+    <div class="list-header">
+      <div class="list-title">Bills</div>
+      <div class="list-count" id="listCount">0 bills</div>
+    </div>
+
+    <main id="billListContainer"></main>
+
+    <!-- Floating Action Button -->
+    <div class="fab-container">
+      <button class="fab" id="addBillBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Add Bill</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Bill Bottom Sheet -->
+  <div class="backdrop" id="billModal" role="dialog" aria-modal="true" aria-labelledby="billModalTitle">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="billModalTitle">Add New Bill</h2>
+        <button class="sheet-close" id="closeBillModal" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form class="sheet-body" id="billForm">
+        <input type="hidden" id="billId" />
+
+        <div class="field">
+          <label class="label" for="billName">Bill Name *</label>
+          <input class="input" id="billName" type="text" placeholder="e.g. TNB Electricity Bill" required />
+        </div>
+
+        <div class="field">
+          <label class="label" for="billCategory">Category</label>
+          <select class="select" id="billCategory"></select>
+          <div class="inline-custom-cat hidden" id="inlineCustomCatRow">
+            <input class="input" id="inlineCustomCatInput" type="text" placeholder="New category name" maxlength="28" style="height:40px;" />
+            <button type="button" class="btn btn-primary" id="inlineCustomCatAddBtn" style="height:40px;padding:0 14px;font-size:13px;flex-shrink:0;">Add</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="billAmount">Amount (RM) *</label>
+          <div class="amount-input-wrap">
+            <span class="amount-prefix">RM</span>
+            <input class="input tabular" id="billAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="billDueDate">Due Date *</label>
+          <input class="input" id="billDueDate" type="date" required />
+        </div>
+
+        <div class="field">
+          <label class="label">Repeat</label>
+          <div class="segmented cols-4" id="recurrenceSelector">
+            <button type="button" class="seg-btn active" data-recurrence="None">Once</button>
+            <button type="button" class="seg-btn" data-recurrence="Monthly">Monthly</button>
+            <button type="button" class="seg-btn" data-recurrence="Quarterly">Quarterly</button>
+            <button type="button" class="seg-btn" data-recurrence="Yearly">Yearly</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Payer</label>
+          <div class="payer-options" id="payerSelector"></div>
+        </div>
+
+        <div class="field">
+          <label class="label">Payment Status</label>
+          <div class="segmented" id="statusSelector">
+            <button type="button" class="seg-btn unpaid active" data-status="Unpaid">Unpaid</button>
+            <button type="button" class="seg-btn paid" data-status="Paid">Paid</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Receipt (Optional — Auto-compressed)</label>
+          <div class="receipt-box">
+            <div class="receipt-upload-btns">
+              <button type="button" class="upload-btn" id="cameraBtn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span>Camera</span>
+              </button>
+              <button type="button" class="upload-btn" id="galleryBtn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>Gallery</span>
+              </button>
+            </div>
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+            <input type="file" id="galleryInput" accept="image/*" class="hidden" />
+
+            <div class="receipt-preview hidden" id="receiptPreview">
+              <img id="receiptThumb" class="receipt-thumb" alt="Receipt preview" />
+              <div class="receipt-info">
+                <div class="receipt-status" id="receiptStatusText">Receipt attached</div>
+                <div class="receipt-meta" id="receiptMetaText">Tap image to enlarge</div>
+              </div>
+              <button type="button" class="receipt-remove" id="removeReceiptBtn">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="delete-confirm-bar hidden" id="deleteConfirmBar">
+          <span>Delete this bill permanently?</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-secondary" style="height:32px;padding:0 10px;font-size:12px;" id="cancelDeleteBtn">Cancel</button>
+            <button type="button" class="btn btn-danger-solid" style="height:32px;padding:0 10px;font-size:12px;" id="confirmDeleteBtn">Delete</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-danger hidden" id="deleteBillBtn">Delete</button>
+        <button type="submit" form="billForm" class="btn btn-primary" style="flex:1;" id="saveBillBtn">Save Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile & Settings Modal -->
+  <div class="backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="settingsModalTitle">Profile &amp; Settings</h2>
+        <button class="sheet-close" id="closeSettingsModal" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- House Profile & Address -->
+        <section class="settings-section" aria-label="House Address">
+          <h3 class="settings-section-title">House Address</h3>
+          <div class="member-add-row" style="margin-bottom:0;">
+            <input class="input" id="houseAddressInput" type="text" placeholder="e.g. No. 12, Jalan Harmoni 3, Shah Alam" maxlength="120" />
+            <button type="button" class="btn btn-primary" id="saveAddressBtn" style="flex-shrink:0;">Save</button>
+          </div>
+          <p class="helper-text">Shown in the app header so everyone knows which property these bills belong to.</p>
+        </section>
+
+        <!-- Household Members Profile -->
+        <section class="settings-section" aria-label="Household Members">
+          <h3 class="settings-section-title">Household Members</h3>
+          <div class="member-add-row">
+            <input class="input" id="newMemberInput" type="text" placeholder="Add member name (e.g. User 1)" maxlength="24" />
+            <button type="button" class="btn btn-primary" id="addMemberBtn" style="flex-shrink:0;">Add</button>
+          </div>
+          <div class="member-chips" id="memberChipsList"></div>
+          <p class="helper-text">
+            Add as many people as you share bills with. The <strong>Shared</strong> option is always available automatically.
+          </p>
+        </section>
+
+        <!-- Custom Categories -->
+        <section class="settings-section" aria-label="Categories">
+          <h3 class="settings-section-title">Categories</h3>
+          <div class="member-add-row">
+            <input class="input" id="newCategoryInput" type="text" placeholder="Add custom category (e.g. Parking)" maxlength="28" />
+            <button type="button" class="btn btn-primary" id="addCategoryBtn" style="flex-shrink:0;">Add</button>
+          </div>
+          <div class="member-chips" id="categoryChipsList"></div>
+          <p class="helper-text">Built-in categories stay available. Custom categories appear in both the filter dropdown and bill form.</p>
+        </section>
+
+        <!-- Background Wallpaper -->
+        <section class="settings-section" aria-label="Background Wallpaper">
+          <h3 class="settings-section-title">Background Wallpaper</h3>
+
+          <div class="wp-mode-tabs" id="wpModeTabs">
+            <button type="button" class="seg-btn active" data-wp-mode="none" style="color:var(--text);">Default</button>
+            <button type="button" class="seg-btn" data-wp-mode="color" style="color:var(--text);">Color</button>
+            <button type="button" class="seg-btn" data-wp-mode="photo" style="color:var(--text);">Photo</button>
+          </div>
+
+          <div class="wp-panel hidden" id="wpColorPanel">
+            <div class="wp-color-row">
+              <div>
+                <div style="font-size:12.5px;font-weight:700;color:var(--text);">Background Color</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);" id="wpColorHexText">#F6F4F0</div>
+              </div>
+              <input type="color" class="color-native" id="wpColorPicker" aria-label="Pick background color" value="#f6f4f0" />
+            </div>
+            <div class="wp-swatches" id="wpSwatches"></div>
+          </div>
+
+          <div class="wp-panel hidden" id="wpPhotoPanel">
+            <button type="button" class="btn btn-secondary" id="wpUploadBtn" style="width:100%;height:42px;font-size:13px;">
+              🖼️ Choose Background Photo
+            </button>
+            <input type="file" id="wpPhotoInput" accept="image/*" class="hidden" />
+            <div class="wp-photo-preview hidden" id="wpPhotoPreview">
+              <img id="wpPhotoThumb" class="wp-photo-thumb" alt="Wallpaper preview" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12.5px;font-weight:700;">Custom wallpaper</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);" id="wpPhotoMeta">Saved on this device</div>
+              </div>
+              <button type="button" class="receipt-remove" id="wpRemovePhotoBtn">Remove</button>
+            </div>
+          </div>
+
+          <div class="wp-blur-row">
+            <div class="wp-blur-top">
+              <span>Background Blur</span>
+              <span class="tabular" id="wpBlurValue">0 px</span>
+            </div>
+            <input type="range" class="rgb-slider" id="wpBlurSlider" min="0" max="24" step="1" value="0" aria-label="Background blur amount" />
+          </div>
+        </section>
+
+        <!-- Cloud Sync -->
+        <section aria-label="Google Sheets Sync">
+          <h3 class="settings-section-title">Google Sheets Sync</h3>
+
+          <div class="settings-status">
+            <span>Offline Sync Queue</span>
+            <strong id="queueCountText">0 pending</strong>
+          </div>
+
+          <div class="field">
+            <label class="label" for="apiUrlInput">Google Apps Script Web App URL</label>
+            <input class="input" id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <button type="button" class="btn btn-primary" style="flex:1;" id="saveSettingsBtn">Save URL</button>
+            <button type="button" class="btn btn-secondary" id="testConnectionBtn">Test</button>
+          </div>
+
+          <div class="info-card">
+            <strong>Offline-First Storage Enabled</strong>
+            All bills are saved locally on this device first. When online with a Web App URL configured, changes automatically sync to Google Sheets.
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-secondary" style="flex:1;height:40px;font-size:13px;" id="loadDemoBtn">Load Sample Bills</button>
+            <button type="button" class="btn btn-danger" style="height:40px;font-size:13px;" id="clearCacheBtn">Clear Data</button>
+          </div>
+
+          <details class="guide">
+            <summary>Quick Code.gs Setup Guide</summary>
+            <ol>
+              <li>Open a new Google Sheet and go to <strong>Extensions → Apps Script</strong>.</li>
+              <li>Copy &amp; paste the code from <code>Code.gs</code>.</li>
+              <li>Click <strong>Deploy → New deployment → Web app</strong>.</li>
+              <li>Set <em>Execute as</em>: <strong>Me</strong>, <em>Who has access</em>: <strong>Anyone</strong>.</li>
+              <li>Copy the Web App URL and paste it above.</li>
+            </ol>
+          </details>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Receipt Preview">
+    <div class="lightbox-top">
+      <div class="lightbox-title" id="lightboxTitle">Receipt Preview</div>
+      <div class="lightbox-controls">
+        <button type="button" class="lb-btn" id="lightboxZoomBtn">Zoom 2×</button>
+        <a class="lb-btn hidden" id="lightboxExternal" target="_blank" rel="noopener noreferrer">Open Original</a>
+        <button type="button" class="lb-btn" id="closeLightboxBtn" aria-label="Close">Close</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" class="lightbox-img" alt="Full receipt preview" />
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        BILLS: 'rumahpay_bills_v1',
+        API_URL: 'rumahpay_api_url_v1',
+        QUEUE: 'rumahpay_pending_queue_v1',
+        MEMBERS: 'rumahpay_members_v2',
+        ADDRESS: 'rumahpay_address_v1',
+        CUSTOM_CATS: 'rumahpay_custom_categories_v1',
+        WALLPAPER: 'rumahpay_wallpaper_v1',
+        INITIALIZED: 'rumahpay_initialized_v1'
+      };
+
+      const DEFAULT_MEMBERS = ['User 1', 'User 2'];
+      const SHARED_LABEL = 'Shared';
+
+      // Consistent color palette for unlimited household members
+      const MEMBER_PALETTE = [
+        { bg: '#DBEAFE', text: '#1E40AF', dot: '#2563EB' }, // Blue
+        { bg: '#FCE7F3', text: '#9D174D', dot: '#DB2777' }, // Pink
+        { bg: '#D1FAE5', text: '#065F46', dot: '#059669' }, // Emerald
+        { bg: '#FFEDD5', text: '#9A3412', dot: '#EA580C' }, // Orange
+        { bg: '#EDE9FE', text: '#5B21B6', dot: '#7C3AED' }, // Violet
+        { bg: '#CFFAFE', text: '#155E75', dot: '#0891B2' }, // Cyan
+        { bg: '#FEF3C7', text: '#92400E', dot: '#D97706' }, // Amber
+        { bg: '#FFE4E6', text: '#9F1239', dot: '#E11D48' }  // Rose
+      ];
+      const SHARED_STYLE = { bg: '#E0E7FF', text: '#3730A3', dot: '#4F46E5' };
+
+      const WALLPAPER_SWATCHES = [
+        '#F6F4F0', // Warm Alabaster
+        '#EAE6DF', // Linen Sand
+        '#E4ECE8', // Soft Sage
+        '#E4EBF2', // Misty Sky
+        '#F3E8E2', // Warm Clay
+        '#2C3639', // Deep Charcoal
+        '#1C3833', // Pine Slate
+        '#1E293B'  // Midnight Slate
+      ];
+      const DEFAULT_WALLPAPER = {
+        mode: 'none', // 'none' | 'color' | 'photo'
+        color: '#F6F4F0',
+        photo: '',
+        blur: 0
+      };
+      const ADD_CUSTOM_CAT_VALUE = '__ADD_CUSTOM__';
+
+      const DEFAULT_CATEGORIES = [
+        { name: 'Utilities', icon: '⚡', bg: '#FEF3C7', custom: false },
+        { name: 'Internet', icon: '📶', bg: '#DBEAFE', custom: false },
+        { name: 'Rent / Mortgage', icon: '🏠', bg: '#E0E7FF', custom: false },
+        { name: 'Groceries', icon: '🛒', bg: '#D1FAE5', custom: false },
+        { name: 'Maintenance', icon: '🔧', bg: '#FFEDD5', custom: false },
+        { name: 'Subscriptions', icon: '📺', bg: '#FCE7F3', custom: false },
+        { name: 'Others', icon: '🧾', bg: '#F1F5F9', custom: false }
+      ];
+
+      const LEGACY_STATUS_MAP = {
+        'Belum Bayar': 'Unpaid',
+        'Sudah Bayar': 'Paid'
+      };
+      const LEGACY_PAYER_MAP = {
+        'Kongsi': SHARED_LABEL
+      };
+      const LEGACY_CATEGORY_MAP = {
+        'Utiliti': 'Utilities',
+        'Sewa / Pinjaman': 'Rent / Mortgage',
+        'Barangan Dapur': 'Groceries',
+        'Penyelenggaraan': 'Maintenance',
+        'Langganan': 'Subscriptions',
+        'Lain-lain': 'Others'
+      };
+
+      const MONTH_NAMES = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ];
+
+      const MONTH_FULL_NAMES = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      const VALID_RECURRENCES = ['None', 'Monthly', 'Quarterly', 'Yearly'];
+
+      // State
+      let bills = [];
+      let members = [...DEFAULT_MEMBERS];
+      let customCategories = [];
+      let wallpaper = { ...DEFAULT_WALLPAPER };
+      let houseAddress = '';
+      let pendingQueue = [];
+      let apiUrl = '';
+      let activeStatus = 'All';
+      let activeCategory = 'All';
+      let selectedMonth = currentMonthYM();
+      let viewAllMonths = false;
+      let isSyncing = false;
+      let isZoomed = false;
+
+      // Form temp state
+      let formPayer = SHARED_LABEL;
+      let formStatus = 'Unpaid';
+      let formRecurrence = 'None';
+      let pendingReceipt = null;
+      let existingReceiptUrl = '';
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        membersSubtitle: $('membersSubtitle'),
+        headerAddressBtn: $('headerAddressBtn'),
+        headerAddressText: $('headerAddressText'),
+        syncBtn: $('syncBtn'),
+        settingsBtn: $('settingsBtn'),
+        syncDot: $('syncDot'),
+        syncText: $('syncText'),
+        prevMonthBtn: $('prevMonthBtn'),
+        nextMonthBtn: $('nextMonthBtn'),
+        monthLabel: $('monthLabel'),
+        todayMonthBtn: $('todayMonthBtn'),
+        allMonthsBtn: $('allMonthsBtn'),
+        totalAmount: $('totalAmount'),
+        paidPercent: $('paidPercent'),
+        progressBar: $('progressBar'),
+        progressFill: $('progressFill'),
+        paidCount: $('paidCount'),
+        unpaidCount: $('unpaidCount'),
+        paidAmount: $('paidAmount'),
+        unpaidAmount: $('unpaidAmount'),
+        payerSummaryStrip: $('payerSummaryStrip'),
+        statusFilters: $('statusFilters'),
+        categoryFilterSelect: $('categoryFilterSelect'),
+        manageCatsShortcutBtn: $('manageCatsShortcutBtn'),
+        listCount: $('listCount'),
+        billListContainer: $('billListContainer'),
+        addBillBtn: $('addBillBtn'),
+
+        billModal: $('billModal'),
+        billModalTitle: $('billModalTitle'),
+        closeBillModal: $('closeBillModal'),
+        billForm: $('billForm'),
+        billId: $('billId'),
+        billName: $('billName'),
+        billCategory: $('billCategory'),
+        inlineCustomCatRow: $('inlineCustomCatRow'),
+        inlineCustomCatInput: $('inlineCustomCatInput'),
+        inlineCustomCatAddBtn: $('inlineCustomCatAddBtn'),
+        billAmount: $('billAmount'),
+        billDueDate: $('billDueDate'),
+        payerSelector: $('payerSelector'),
+        statusSelector: $('statusSelector'),
+        recurrenceSelector: $('recurrenceSelector'),
+        cameraBtn: $('cameraBtn'),
+        galleryBtn: $('galleryBtn'),
+        cameraInput: $('cameraInput'),
+        galleryInput: $('galleryInput'),
+        receiptPreview: $('receiptPreview'),
+        receiptThumb: $('receiptThumb'),
+        receiptStatusText: $('receiptStatusText'),
+        receiptMetaText: $('receiptMetaText'),
+        removeReceiptBtn: $('removeReceiptBtn'),
+        deleteBillBtn: $('deleteBillBtn'),
+        deleteConfirmBar: $('deleteConfirmBar'),
+        cancelDeleteBtn: $('cancelDeleteBtn'),
+        confirmDeleteBtn: $('confirmDeleteBtn'),
+        saveBillBtn: $('saveBillBtn'),
+
+        settingsModal: $('settingsModal'),
+        closeSettingsModal: $('closeSettingsModal'),
+        houseAddressInput: $('houseAddressInput'),
+        saveAddressBtn: $('saveAddressBtn'),
+        newMemberInput: $('newMemberInput'),
+        addMemberBtn: $('addMemberBtn'),
+        memberChipsList: $('memberChipsList'),
+        newCategoryInput: $('newCategoryInput'),
+        addCategoryBtn: $('addCategoryBtn'),
+        categoryChipsList: $('categoryChipsList'),
+        bgWallpaperMedia: $('bgWallpaperMedia'),
+        bgWallpaperScrim: $('bgWallpaperScrim'),
+        wpModeTabs: $('wpModeTabs'),
+        wpColorPanel: $('wpColorPanel'),
+        wpColorHexText: $('wpColorHexText'),
+        wpColorPicker: $('wpColorPicker'),
+        wpSwatches: $('wpSwatches'),
+        wpPhotoPanel: $('wpPhotoPanel'),
+        wpUploadBtn: $('wpUploadBtn'),
+        wpPhotoInput: $('wpPhotoInput'),
+        wpPhotoPreview: $('wpPhotoPreview'),
+        wpPhotoThumb: $('wpPhotoThumb'),
+        wpPhotoMeta: $('wpPhotoMeta'),
+        wpRemovePhotoBtn: $('wpRemovePhotoBtn'),
+        wpBlurSlider: $('wpBlurSlider'),
+        wpBlurValue: $('wpBlurValue'),
+        queueCountText: $('queueCountText'),
+        apiUrlInput: $('apiUrlInput'),
+        saveSettingsBtn: $('saveSettingsBtn'),
+        testConnectionBtn: $('testConnectionBtn'),
+        loadDemoBtn: $('loadDemoBtn'),
+        clearCacheBtn: $('clearCacheBtn'),
+
+        lightboxModal: $('lightboxModal'),
+        lightboxTitle: $('lightboxTitle'),
+        lightboxZoomBtn: $('lightboxZoomBtn'),
+        lightboxExternal: $('lightboxExternal'),
+        closeLightboxBtn: $('closeLightboxBtn'),
+        lightboxStage: $('lightboxStage'),
+        lightboxImg: $('lightboxImg'),
+
+        toastWrap: $('toastWrap')
+      };
+
+      // Utilities
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url) {
+        const s = String(url || '').trim();
+        if (!s) return '';
+        if (/^https?:\/\//i.test(s) || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(s)) {
+          return s;
+        }
+        return '';
+      }
+
+      function formatRM(value) {
+        const num = Number(value) || 0;
+        return 'RM ' + num.toLocaleString('en-MY', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return '-';
+        const parts = String(dateStr).split('-');
+        if (parts.length !== 3) return dateStr;
+        const y = Number(parts[0]);
+        const m = Number(parts[1]) - 1;
+        const d = Number(parts[2]);
+        if (!y || m < 0 || m > 11 || !d) return dateStr;
+        return `${d} ${MONTH_NAMES[m]} ${y}`;
+      }
+
+      function todayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function currentMonthYM() {
+        return todayISO().slice(0, 7);
+      }
+
+      function shiftMonth(ym, delta) {
+        const [yStr, mStr] = String(ym || currentMonthYM()).split('-');
+        const date = new Date(Number(yStr), Number(mStr) - 1 + delta, 1);
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        return `${y}-${m}`;
+      }
+
+      function monthDiff(fromYM, toYM) {
+        const [fy, fm] = fromYM.split('-').map(Number);
+        const [ty, tm] = toYM.split('-').map(Number);
+        return (ty - fy) * 12 + (tm - fm);
+      }
+
+      function formatMonthTitle(ym) {
+        const [yStr, mStr] = String(ym || '').split('-');
+        const y = Number(yStr);
+        const m = Number(mStr) - 1;
+        if (!y || m < 0 || m > 11) return ym;
+        return `${MONTH_FULL_NAMES[m]} ${y}`;
+      }
+
+      function getBillMonth(bill) {
+        const d = String(bill.TarikhAkhir || '');
+        return /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : '';
+      }
+
+      function clampDueDateForMonth(targetYM, anchorDay) {
+        const [y, m] = targetYM.split('-').map(Number);
+        const lastDay = new Date(y, m, 0).getDate();
+        const day = Math.min(Math.max(1, Number(anchorDay) || 1), lastDay);
+        return `${targetYM}-${String(day).padStart(2, '0')}`;
+      }
+
+      function recurringSeriesKey(bill) {
+        return `${String(bill.NamaBil || '').trim().toLowerCase()}|${bill.Kategori || 'Others'}|${bill.Recurrence || 'None'}`;
+      }
+
+      function hashString(str) {
+        let h = 5381;
+        for (let i = 0; i < str.length; i++) {
+          h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+        }
+        return Math.abs(h).toString(36);
+      }
+
+      function normalizeBill(raw) {
+        const status = LEGACY_STATUS_MAP[raw.Status] || raw.Status || 'Unpaid';
+        const payer = LEGACY_PAYER_MAP[raw.Pembayar] || raw.Pembayar || SHARED_LABEL;
+        const category = LEGACY_CATEGORY_MAP[raw.Kategori] || raw.Kategori || 'Others';
+        const rawRec = String(raw.Recurrence || 'None').trim();
+        const recurrence = VALID_RECURRENCES.includes(rawRec) ? rawRec : 'None';
+        return {
+          ID: String(raw.ID || generateId()),
+          NamaBil: String(raw.NamaBil || '').trim(),
+          Kategori: category,
+          Jumlah: Number(raw.Jumlah) || 0,
+          TarikhAkhir: String(raw.TarikhAkhir || ''),
+          Status: status,
+          Pembayar: payer,
+          ResitURL: String(raw.ResitURL || ''),
+          Recurrence: recurrence
+        };
+      }
+
+      function isOverdue(bill) {
+        if (bill.Status === 'Paid' || !bill.TarikhAkhir) return false;
+        return bill.TarikhAkhir < todayISO();
+      }
+
+      function generateId() {
+        if (window.crypto && crypto.randomUUID) {
+          return crypto.randomUUID();
+        }
+        return 'bill-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return '0 KB';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function getAllCategories() {
+        const list = [...DEFAULT_CATEGORIES, ...customCategories];
+        for (const b of bills) {
+          const catName = String(b.Kategori || '').trim();
+          if (catName && !list.some((c) => c.name.toLowerCase() === catName.toLowerCase())) {
+            list.push({ name: catName, icon: '🏷️', bg: '#E2E8F0', custom: true });
+          }
+        }
+        return list;
+      }
+
+      function getCategoryMeta(name) {
+        const all = getAllCategories();
+        return all.find((c) => c.name.toLowerCase() === String(name || '').toLowerCase()) || DEFAULT_CATEGORIES[DEFAULT_CATEGORIES.length - 1];
+      }
+
+      function saveWallpaperLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.WALLPAPER, JSON.stringify(wallpaper));
+        } catch (err) {
+          showToast('Image is too large for local storage. Try a smaller photo.', 'warn');
+        }
+      }
+
+      function renderWallpaperSwatches() {
+        els.wpSwatches.innerHTML = WALLPAPER_SWATCHES.map((hex) => {
+          const active = wallpaper.color.toLowerCase() === hex.toLowerCase();
+          return `<button type="button" class="wp-swatch ${active ? 'active' : ''}" data-wp-swatch="${hex}" style="background:${hex};" aria-label="Color ${hex}"></button>`;
+        }).join('');
+      }
+
+      function applyWallpaper() {
+        const mode = wallpaper.mode || 'none';
+        const blurPx = Math.max(0, Math.min(24, Number(wallpaper.blur) || 0));
+        const photoUrl = safeUrl(wallpaper.photo);
+
+        els.bgWallpaperMedia.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
+        els.bgWallpaperMedia.style.transform = blurPx > 0 ? 'scale(1.06)' : 'none';
+
+        if (mode === 'photo' && photoUrl) {
+          els.bgWallpaperMedia.style.backgroundImage = `url("${photoUrl}")`;
+          els.bgWallpaperMedia.style.backgroundColor = '#18201E';
+          els.bgWallpaperScrim.style.background = 'rgba(24, 32, 30, 0.14)';
+        } else if (mode === 'color' && /^#[0-9a-f]{6}$/i.test(wallpaper.color)) {
+          els.bgWallpaperMedia.style.backgroundImage = 'none';
+          els.bgWallpaperMedia.style.backgroundColor = wallpaper.color;
+          els.bgWallpaperScrim.style.background = 'transparent';
+        } else {
+          els.bgWallpaperMedia.style.backgroundImage = 'none';
+          els.bgWallpaperMedia.style.backgroundColor = '#F6F4F0';
+          els.bgWallpaperScrim.style.background = 'transparent';
+        }
+
+        // Sync Settings UI
+        els.wpModeTabs.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.wpMode === mode);
+        });
+        els.wpColorPanel.classList.toggle('hidden', mode !== 'color');
+        els.wpPhotoPanel.classList.toggle('hidden', mode !== 'photo');
+
+        els.wpColorPicker.value = /^#[0-9a-f]{6}$/i.test(wallpaper.color) ? wallpaper.color : '#f6f4f0';
+        els.wpColorHexText.textContent = els.wpColorPicker.value.toUpperCase();
+        renderWallpaperSwatches();
+
+        if (photoUrl) {
+          els.wpPhotoThumb.src = photoUrl;
+          els.wpPhotoPreview.classList.remove('hidden');
+        } else {
+          els.wpPhotoPreview.classList.add('hidden');
+        }
+
+        els.wpBlurSlider.value = String(blurPx);
+        els.wpBlurValue.textContent = `${blurPx} px`;
+      }
+
+      function saveCustomCategoriesLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(customCategories));
+        } catch (err) {
+          console.error('Failed to save custom categories:', err);
+        }
+      }
+
+      function getMemberStyle(name) {
+        if (!name || name === SHARED_LABEL) return SHARED_STYLE;
+        const idx = members.findIndex((m) => m.toLowerCase() === String(name).toLowerCase());
+        if (idx !== -1) {
+          return MEMBER_PALETTE[idx % MEMBER_PALETTE.length];
+        }
+        // Deterministic fallback color for removed/legacy member names
+        let hash = 0;
+        const str = String(name);
+        for (let i = 0; i < str.length; i++) {
+          hash = (hash * 31 + str.charCodeAt(i)) | 0;
+        }
+        return MEMBER_PALETTE[Math.abs(hash) % MEMBER_PALETTE.length];
+      }
+
+      function formatMembersSubtitle() {
+        if (members.length === 0) return 'Household Bills';
+        if (members.length === 1) return `${members[0]}'s Household`;
+        if (members.length === 2) return `${members[0]} & ${members[1]}`;
+        if (members.length === 3) return `${members[0]}, ${members[1]} & ${members[2]}`;
+        return `${members[0]}, ${members[1]} +${members.length - 2} more`;
+      }
+
+      function billWord(count) {
+        return `${count} ${count === 1 ? 'bill' : 'bills'}`;
+      }
+
+      function getSampleBills() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const first = members[0] || SHARED_LABEL;
+        const second = members[1] || first;
+        return [
+          {
+            ID: 'demo-rent',
+            NamaBil: 'House Rent',
+            Kategori: 'Rent / Mortgage',
+            Jumlah: 1350.00,
+            TarikhAkhir: `${y}-${m}-01`,
+            Status: 'Paid',
+            Pembayar: SHARED_LABEL,
+            ResitURL: '',
+            Recurrence: 'Monthly'
+          },
+          {
+            ID: 'demo-internet',
+            NamaBil: 'Home Fiber Internet',
+            Kategori: 'Internet',
+            Jumlah: 139.00,
+            TarikhAkhir: `${y}-${m}-28`,
+            Status: 'Unpaid',
+            Pembayar: first,
+            ResitURL: '',
+            Recurrence: 'Monthly'
+          },
+          {
+            ID: 'demo-elec',
+            NamaBil: 'TNB Electricity Bill',
+            Kategori: 'Utilities',
+            Jumlah: 168.40,
+            TarikhAkhir: `${y}-${m}-20`,
+            Status: 'Paid',
+            Pembayar: second,
+            ResitURL: '',
+            Recurrence: 'Monthly'
+          },
+          {
+            ID: 'demo-water',
+            NamaBil: 'Water Bill',
+            Kategori: 'Utilities',
+            Jumlah: 28.50,
+            TarikhAkhir: `${y}-${m}-30`,
+            Status: 'Unpaid',
+            Pembayar: SHARED_LABEL,
+            ResitURL: '',
+            Recurrence: 'Monthly'
+          }
+        ];
+      }
+
+      function showToast(msg, type = '') {
+        const el = document.createElement('div');
+        el.className = 'toast ' + type;
+        el.textContent = msg;
+        els.toastWrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      // Persistence
+      function loadState() {
+        try {
+          apiUrl = localStorage.getItem(STORAGE_KEYS.API_URL) || '';
+          houseAddress = (localStorage.getItem(STORAGE_KEYS.ADDRESS) || '').trim();
+
+          const rawMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
+          if (rawMembers) {
+            const parsed = JSON.parse(rawMembers);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              members = parsed.map((m) => String(m).trim()).filter(Boolean);
+            }
+          }
+
+          const rawCustomCats = localStorage.getItem(STORAGE_KEYS.CUSTOM_CATS);
+          if (rawCustomCats) {
+            const parsedCats = JSON.parse(rawCustomCats);
+            if (Array.isArray(parsedCats)) {
+              customCategories = parsedCats
+                .filter((c) => c && c.name)
+                .map((c) => ({
+                  name: String(c.name).trim(),
+                  icon: String(c.icon || '🏷️'),
+                  bg: String(c.bg || '#E2E8F0'),
+                  custom: true
+                }));
+            }
+          }
+
+          const rawWp = localStorage.getItem(STORAGE_KEYS.WALLPAPER);
+          if (rawWp) {
+            const parsedWp = JSON.parse(rawWp);
+            if (parsedWp && typeof parsedWp === 'object') {
+              wallpaper = {
+                mode: ['none', 'color', 'photo'].includes(parsedWp.mode) ? parsedWp.mode : 'none',
+                color: /^#[0-9a-f]{6}$/i.test(parsedWp.color || '') ? parsedWp.color : '#F6F4F0',
+                photo: String(parsedWp.photo || ''),
+                blur: Math.max(0, Math.min(24, Number(parsedWp.blur) || 0))
+              };
+            }
+          }
+
+          const rawQueue = localStorage.getItem(STORAGE_KEYS.QUEUE);
+          pendingQueue = rawQueue ? JSON.parse(rawQueue) : [];
+
+          const rawBills = localStorage.getItem(STORAGE_KEYS.BILLS);
+          if (rawBills) {
+            bills = JSON.parse(rawBills).map(normalizeBill);
+          } else if (!localStorage.getItem(STORAGE_KEYS.INITIALIZED)) {
+            bills = getSampleBills();
+            localStorage.setItem(STORAGE_KEYS.INITIALIZED, '1');
+            saveBillsLocal();
+          } else {
+            bills = [];
+          }
+        } catch (err) {
+          console.error('Failed to read localStorage:', err);
+          bills = [];
+          members = [...DEFAULT_MEMBERS];
+          pendingQueue = [];
+        }
+      }
+
+      function saveBillsLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
+        } catch (err) {
+          showToast('Storage is full. Try removing old receipt images.', 'warn');
+        }
+      }
+
+      function saveMembersLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(members));
+        } catch (err) {
+          console.error('Failed to save members:', err);
+        }
+      }
+
+      function saveQueueLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(pendingQueue));
+        } catch (err) {
+          console.error('Failed to save queue:', err);
+        }
+        updateSyncBanner();
+        els.queueCountText.textContent = `${pendingQueue.length} pending`;
+      }
+
+      // Sync Status UI
+      function updateSyncBanner() {
+        els.syncDot.className = 'sync-dot';
+        els.syncBtn.classList.toggle('spinning', isSyncing);
+
+        if (isSyncing) {
+          els.syncDot.classList.add('syncing');
+          els.syncText.textContent = 'Syncing bills…';
+          return;
+        }
+        if (!apiUrl) {
+          els.syncDot.classList.add('local');
+          els.syncText.textContent = 'Local';
+          return;
+        }
+        if (!navigator.onLine) {
+          els.syncDot.classList.add('offline');
+          const q = pendingQueue.length ? ` (${pendingQueue.length})` : '';
+          els.syncText.textContent = `Offline${q}`;
+          return;
+        }
+        if (pendingQueue.length > 0) {
+          els.syncDot.classList.add('offline');
+          els.syncText.textContent = `${pendingQueue.length} pending`;
+          return;
+        }
+        els.syncText.textContent = 'Synced';
+      }
+
+      // API Calls (Google Apps Script)
+      async function apiGet(query = '') {
+        if (!apiUrl) throw new Error('Apps Script URL is not configured.');
+        const sep = apiUrl.includes('?') ? '&' : '?';
+        const url = apiUrl + (query ? sep + query : '');
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('Server error: HTTP ' + res.status);
+        return res.json();
+      }
+
+      async function apiPost(payload) {
+        if (!apiUrl) throw new Error('Apps Script URL is not configured.');
+        // Use text/plain to avoid OPTIONS CORS preflight issues with Apps Script
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Server error: HTTP ' + res.status);
+        return res.json();
+      }
+
+      async function uploadReceiptIfNeeded(billObj, receiptObj) {
+        if (!receiptObj || !receiptObj.dataUrl) {
+          return billObj.ResitURL || '';
+        }
+        const res = await apiPost({
+          action: 'uploadReceipt',
+          base64: receiptObj.dataUrl,
+          mimeType: receiptObj.mimeType || 'image/jpeg',
+          fileName: receiptObj.fileName || `receipt_${billObj.ID}.jpg`
+        });
+        if (res.status !== 'ok') {
+          throw new Error(res.message || 'Failed to upload receipt.');
+        }
+        return res.thumbnailUrl || res.url || '';
+      }
+
+      function enqueueAction(item) {
+        pendingQueue.push({ ...item, queuedAt: new Date().toISOString() });
+        saveQueueLocal();
+      }
+
+      async function flushQueueAndFetch({ silent = false } = {}) {
+        if (!apiUrl) {
+          if (!silent) {
+            showToast('Please add your Apps Script URL in Settings first.', 'warn');
+            openSettingsModal();
+          }
+          return;
+        }
+        if (!navigator.onLine) {
+          updateSyncBanner();
+          if (!silent) showToast('You are offline. Changes are saved locally.', 'warn');
+          return;
+        }
+        if (isSyncing) return;
+
+        isSyncing = true;
+        updateSyncBanner();
+
+        try {
+          while (pendingQueue.length > 0) {
+            const job = pendingQueue[0];
+            if (job.action === 'saveBill' || job.action === 'updateBill') {
+              const billPayload = { ...job.bill };
+              if (job.receipt) {
+                const uploadedUrl = await uploadReceiptIfNeeded(billPayload, job.receipt);
+                billPayload.ResitURL = uploadedUrl;
+                const idx = bills.findIndex((b) => b.ID === billPayload.ID);
+                if (idx !== -1) bills[idx].ResitURL = uploadedUrl;
+              }
+              const res = await apiPost({ action: job.action, bill: billPayload });
+              if (res.status !== 'ok') throw new Error(res.message || 'Failed to sync bill.');
+            } else if (job.action === 'deleteBill') {
+              const res = await apiPost({ action: 'deleteBill', ID: job.ID });
+              if (res.status !== 'ok' && !String(res.message || '').toLowerCase().includes('not found')) {
+                throw new Error(res.message || 'Failed to delete bill.');
+              }
+            }
+            pendingQueue.shift();
+            saveQueueLocal();
+          }
+
+          const data = await apiGet('action=listBills');
+          if (data.status !== 'ok') {
+            throw new Error(data.message || 'Failed to fetch bills from Google Sheets.');
+          }
+          bills = Array.isArray(data.bills) ? data.bills.map(normalizeBill) : [];
+          saveBillsLocal();
+          if (!viewAllMonths) {
+            ensureRecurringBillsForMonth(selectedMonth, { silent: true });
+          }
+          renderAll();
+
+          if (!silent) showToast('Bills synced successfully.', 'success');
+        } catch (err) {
+          console.error('Sync error:', err);
+          if (!silent) showToast('Sync failed: ' + (err.message || err), 'error');
+        } finally {
+          isSyncing = false;
+          updateSyncBanner();
+        }
+      }
+
+      // Render Functions
+      function renderCategoryUI() {
+        const allCats = getAllCategories();
+
+        // Filter dropdown
+        els.categoryFilterSelect.innerHTML = [
+          `<option value="All">All Categories</option>`,
+          ...allCats.map((c) =>
+            `<option value="${escapeHtml(c.name)}">${c.icon} ${escapeHtml(c.name)}</option>`
+          )
+        ].join('');
+        els.categoryFilterSelect.value =
+          activeCategory === 'All' || allCats.some((c) => c.name === activeCategory)
+            ? activeCategory
+            : 'All';
+        if (els.categoryFilterSelect.value !== activeCategory) {
+          activeCategory = els.categoryFilterSelect.value;
+        }
+
+        // Bill form dropdown (with Add Custom option)
+        const currentBillCat = els.billCategory.value;
+        els.billCategory.innerHTML = [
+          ...allCats.map((c) =>
+            `<option value="${escapeHtml(c.name)}">${c.icon} ${escapeHtml(c.name)}</option>`
+          ),
+          `<option value="${ADD_CUSTOM_CAT_VALUE}">＋ Add Custom Category…</option>`
+        ].join('');
+        if (currentBillCat && allCats.some((c) => c.name === currentBillCat)) {
+          els.billCategory.value = currentBillCat;
+        }
+
+        // Settings category chips
+        els.categoryChipsList.innerHTML = allCats.map((c) => {
+          const canRemove = c.custom && customCategories.some((cc) => cc.name.toLowerCase() === c.name.toLowerCase());
+          return `
+            <span class="member-chip" style="background:${c.bg};color:#0F172A;">
+              <span>${c.icon}</span>
+              <span>${escapeHtml(c.name)}</span>
+              ${canRemove ? `<button type="button" class="member-remove" data-remove-cat="${escapeHtml(c.name)}" aria-label="Remove ${escapeHtml(c.name)}">×</button>` : ''}
+            </span>
+          `;
+        }).join('');
+      }
+
+      function addCustomCategory(rawName) {
+        const name = String(rawName || '').trim();
+        if (!name) return null;
+        const all = getAllCategories();
+        const existing = all.find((c) => c.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          showToast(`"${existing.name}" already exists.`, 'warn');
+          return existing.name;
+        }
+        const palette = ['#E0F2FE', '#FCE7F3', '#DCFCE7', '#FEF3C7', '#EDE9FE', '#FFEDD5'];
+        const bg = palette[customCategories.length % palette.length];
+        customCategories.push({ name, icon: '🏷️', bg, custom: true });
+        saveCustomCategoriesLocal();
+        renderCategoryUI();
+        showToast(`Added category "${name}".`, 'success');
+        return name;
+      }
+
+      function removeCustomCategory(name) {
+        customCategories = customCategories.filter((c) => c.name !== name);
+        saveCustomCategoriesLocal();
+        if (activeCategory === name) activeCategory = 'All';
+        renderCategoryUI();
+        renderBillList();
+        showToast(`Removed category "${name}".`);
+      }
+
+      function saveAddressLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.ADDRESS, houseAddress);
+        } catch (err) {
+          console.error('Failed to save house address:', err);
+        }
+      }
+
+      function renderAddressUI() {
+        if (houseAddress) {
+          els.headerAddressText.textContent = houseAddress;
+          els.headerAddressText.classList.remove('placeholder');
+        } else {
+          els.headerAddressText.textContent = 'Set house address';
+          els.headerAddressText.classList.add('placeholder');
+        }
+      }
+
+      function saveAddress() {
+        houseAddress = els.houseAddressInput.value.trim();
+        saveAddressLocal();
+        renderAddressUI();
+        showToast(houseAddress ? 'House address saved.' : 'House address cleared.', houseAddress ? 'success' : '');
+      }
+
+      function renderMembersUI() {
+        els.membersSubtitle.textContent = formatMembersSubtitle();
+
+        els.memberChipsList.innerHTML = members.map((name) => {
+          const style = getMemberStyle(name);
+          return `
+            <span class="member-chip" style="background:${style.bg};color:${style.text};">
+              <span class="payer-dot" style="background:${style.dot};"></span>
+              <span>${escapeHtml(name)}</span>
+              <button type="button" class="member-remove" data-remove-member="${escapeHtml(name)}" aria-label="Remove ${escapeHtml(name)}">×</button>
+            </span>
+          `;
+        }).join('');
+      }
+
+      function renderPayerSelector(selectedPayer) {
+        const options = [...members];
+        if (selectedPayer && selectedPayer !== SHARED_LABEL && !options.includes(selectedPayer)) {
+          options.push(selectedPayer);
+        }
+        options.push(SHARED_LABEL);
+
+        els.payerSelector.innerHTML = options.map((name) => {
+          const style = getMemberStyle(name);
+          const isActive = name === selectedPayer;
+          const activeStyle = isActive
+            ? `background:${style.bg};color:${style.text};border-color:${style.dot};`
+            : '';
+          return `
+            <button type="button" class="payer-pill-btn ${isActive ? 'active' : ''}" data-payer="${escapeHtml(name)}" style="${activeStyle}">
+              <span class="payer-dot" style="background:${style.dot};"></span>
+              <span>${escapeHtml(name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Recurring Bill Auto-Generation (Option A: generate when viewing a month)
+      function ensureRecurringBillsForMonth(targetYM, { silent = false } = {}) {
+        if (!targetYM || !/^\d{4}-\d{2}$/.test(targetYM)) return 0;
+
+        // Group recurring bills by series key
+        const seriesMap = new Map();
+        for (const b of bills) {
+          if (!b.Recurrence || b.Recurrence === 'None') continue;
+          const bm = getBillMonth(b);
+          if (!bm) continue;
+          const key = recurringSeriesKey(b);
+          if (!seriesMap.has(key)) {
+            seriesMap.set(key, []);
+          }
+          seriesMap.get(key).push(b);
+        }
+
+        const created = [];
+        for (const [key, items] of seriesMap.entries()) {
+          // Already exists in target month?
+          if (items.some((b) => getBillMonth(b) === targetYM)) continue;
+
+          // Only look at instances strictly before target month
+          const earlier = items
+            .filter((b) => getBillMonth(b) < targetYM)
+            .sort((a, b) => String(b.TarikhAkhir).localeCompare(String(a.TarikhAkhir)));
+
+          if (earlier.length === 0) continue;
+
+          const latest = earlier[0];
+          const latestYM = getBillMonth(latest);
+          const diff = monthDiff(latestYM, targetYM);
+          if (diff <= 0) continue;
+
+          const rec = latest.Recurrence;
+          const matchesCadence =
+            rec === 'Monthly' ||
+            (rec === 'Quarterly' && diff % 3 === 0) ||
+            (rec === 'Yearly' && diff % 12 === 0);
+
+          if (!matchesCadence) continue;
+
+          const anchorDay = Number(String(latest.TarikhAkhir).split('-')[2]) || 1;
+          const dueDate = clampDueDateForMonth(targetYM, anchorDay);
+          const detId = `rec-${hashString(key)}-${targetYM}`;
+
+          if (bills.some((b) => b.ID === detId)) continue;
+
+          const newBill = {
+            ID: detId,
+            NamaBil: latest.NamaBil,
+            Kategori: latest.Kategori,
+            Jumlah: Number(latest.Jumlah) || 0,
+            TarikhAkhir: dueDate,
+            Status: 'Unpaid',
+            Pembayar: latest.Pembayar || SHARED_LABEL,
+            ResitURL: '',
+            Recurrence: rec
+          };
+
+          bills.push(newBill);
+          created.push(newBill);
+        }
+
+        if (created.length > 0) {
+          saveBillsLocal();
+          if (apiUrl) {
+            created.forEach((b) => {
+              if (navigator.onLine) {
+                apiPost({ action: 'saveBill', bill: b }).catch(() => {
+                  enqueueAction({ action: 'saveBill', bill: b });
+                });
+              } else {
+                enqueueAction({ action: 'saveBill', bill: b });
+              }
+            });
+          }
+          if (!silent) {
+            showToast(
+              `Generated ${billWord(created.length)} recurring for ${formatMonthTitle(targetYM)}.`,
+              'success'
+            );
+          }
+        }
+
+        return created.length;
+      }
+
+      function getBillsInScope() {
+        if (viewAllMonths) return bills;
+        return bills.filter((b) => getBillMonth(b) === selectedMonth);
+      }
+
+      function renderMonthBar() {
+        const isCurrent = selectedMonth === currentMonthYM();
+        els.prevMonthBtn.disabled = viewAllMonths;
+        els.nextMonthBtn.disabled = viewAllMonths;
+        els.monthLabel.textContent = viewAllMonths ? 'All Months' : formatMonthTitle(selectedMonth);
+        els.allMonthsBtn.classList.toggle('active', viewAllMonths);
+        els.todayMonthBtn.classList.toggle('hidden', viewAllMonths || isCurrent);
+      }
+
+      function renderSummary() {
+        let total = 0;
+        let paid = 0;
+        let unpaid = 0;
+        let paidCnt = 0;
+        let unpaidCnt = 0;
+        const totalsByPayer = new Map();
+        const scopedBills = getBillsInScope();
+
+        members.forEach((m) => totalsByPayer.set(m, 0));
+        totalsByPayer.set(SHARED_LABEL, 0);
+
+        for (const b of scopedBills) {
+          const amt = Number(b.Jumlah) || 0;
+          total += amt;
+          if (b.Status === 'Paid') {
+            paid += amt;
+            paidCnt++;
+          } else {
+            unpaid += amt;
+            unpaidCnt++;
+          }
+          const payer = b.Pembayar || SHARED_LABEL;
+          totalsByPayer.set(payer, (totalsByPayer.get(payer) || 0) + amt);
+        }
+
+        const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+
+        els.totalAmount.textContent = formatRM(total);
+        els.paidAmount.textContent = formatRM(paid);
+        els.unpaidAmount.textContent = formatRM(unpaid);
+        els.paidCount.textContent = billWord(paidCnt);
+        els.unpaidCount.textContent = billWord(unpaidCnt);
+        els.paidPercent.textContent = `${pct}% paid`;
+        els.progressFill.style.width = `${pct}%`;
+        els.progressBar.setAttribute('aria-valuenow', String(pct));
+
+        // Dynamic breakdown cards for every member + Shared (+ any legacy payer with bills)
+        const stripHtml = Array.from(totalsByPayer.entries()).map(([name, amt]) => {
+          const style = getMemberStyle(name);
+          return `
+            <div class="payer-mini">
+              <div class="payer-mini-label" style="color:${style.text};">
+                <span class="payer-dot" style="background:${style.dot};"></span>
+                <span>${escapeHtml(name)}</span>
+              </div>
+              <div class="payer-mini-val tabular">${formatRM(amt)}</div>
+            </div>
+          `;
+        }).join('');
+        els.payerSummaryStrip.innerHTML = stripHtml;
+      }
+
+      function getFilteredBills() {
+        return getBillsInScope()
+          .filter((b) => {
+            if (activeStatus === 'Unpaid' && b.Status !== 'Unpaid') return false;
+            if (activeStatus === 'Paid' && b.Status !== 'Paid') return false;
+            if (activeStatus === 'Overdue' && !isOverdue(b)) return false;
+            if (activeCategory !== 'All' && b.Kategori !== activeCategory) return false;
+            return true;
+          })
+          .sort((a, b) => {
+            const aPaid = a.Status === 'Paid' ? 1 : 0;
+            const bPaid = b.Status === 'Paid' ? 1 : 0;
+            if (aPaid !== bPaid) return aPaid - bPaid;
+            return String(a.TarikhAkhir || '9999-12-31').localeCompare(String(b.TarikhAkhir || '9999-12-31'));
+          });
+      }
+
+      function renderBillList() {
+        const filtered = getFilteredBills();
+        els.listCount.textContent = billWord(filtered.length);
+
+        if (filtered.length === 0) {
+          els.billListContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🧾</div>
+              <h3 class="empty-title">No bills found</h3>
+              <p class="empty-text">Try switching filters above or tap the button below to add a new bill.</p>
+              <button type="button" class="btn btn-primary" id="emptyAddBtn">+ Add Bill</button>
+            </div>
+          `;
+          const emptyAdd = $('emptyAddBtn');
+          if (emptyAdd) emptyAdd.addEventListener('click', () => openBillModal());
+          return;
+        }
+
+        const html = filtered.map((bill) => {
+          const cat = getCategoryMeta(bill.Kategori);
+          const paid = bill.Status === 'Paid';
+          const overdue = isOverdue(bill);
+          const payerStyle = getMemberStyle(bill.Pembayar);
+          const validReceipt = safeUrl(bill.ResitURL);
+          const isRecurring = bill.Recurrence && bill.Recurrence !== 'None';
+
+          return `
+            <article class="bill-card ${paid ? 'is-paid' : ''} ${overdue ? 'is-overdue' : ''}" data-id="${escapeHtml(bill.ID)}">
+              <div class="cat-badge" style="background:${cat.bg};" aria-hidden="true">${cat.icon}</div>
+              <div class="bill-body" role="button" tabindex="0" data-action="edit" data-id="${escapeHtml(bill.ID)}">
+                <div class="bill-top">
+                  <h3 class="bill-name">${escapeHtml(bill.NamaBil)}</h3>
+                  <div class="bill-amount tabular">${formatRM(bill.Jumlah)}</div>
+                </div>
+                <div class="bill-meta">
+                  <span>${escapeHtml(bill.Kategori)}</span>
+                  <span>•</span>
+                  <span>${formatDate(bill.TarikhAkhir)}</span>
+                  <span class="chip" style="background:${payerStyle.bg};color:${payerStyle.text};">${escapeHtml(bill.Pembayar)}</span>
+                  ${isRecurring ? `<span class="chip chip-recurring">↻ ${escapeHtml(bill.Recurrence)}</span>` : ''}
+                  ${overdue ? '<span class="chip chip-overdue">Overdue</span>' : ''}
+                </div>
+                <div class="bill-actions-row">
+                  <button type="button" class="status-toggle ${paid ? 'paid' : 'unpaid'}" data-action="toggle-status" data-id="${escapeHtml(bill.ID)}">
+                    ${paid ? '✓ Paid' : '○ Mark as Paid'}
+                  </button>
+                  ${validReceipt ? `
+                    <button type="button" class="receipt-btn" data-action="view-receipt" data-id="${escapeHtml(bill.ID)}">
+                      🖼️ View Receipt
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        els.billListContainer.innerHTML = `<div class="bill-list">${html}</div>`;
+      }
+
+      function renderAll() {
+        applyWallpaper();
+        renderCategoryUI();
+        renderAddressUI();
+        renderMembersUI();
+        renderMonthBar();
+        renderSummary();
+        renderBillList();
+        updateSyncBanner();
+        els.queueCountText.textContent = `${pendingQueue.length} pending`;
+      }
+
+      // Household Member Management
+      function addMember() {
+        const name = els.newMemberInput.value.trim();
+        if (!name) return;
+        const exists = members.some((m) => m.toLowerCase() === name.toLowerCase()) ||
+          name.toLowerCase() === SHARED_LABEL.toLowerCase();
+        if (exists) {
+          showToast(`"${name}" is already in the list.`, 'warn');
+          return;
+        }
+        members.push(name);
+        saveMembersLocal();
+        els.newMemberInput.value = '';
+        renderAll();
+        showToast(`Added "${name}" to household.`, 'success');
+      }
+
+      function removeMember(name) {
+        if (members.length <= 1) {
+          showToast('Keep at least one household member.', 'warn');
+          return;
+        }
+        members = members.filter((m) => m !== name);
+        saveMembersLocal();
+        renderAll();
+        showToast(`Removed "${name}".`);
+      }
+
+      // Bill CRUD
+      async function toggleBillStatus(id) {
+        const idx = bills.findIndex((b) => b.ID === id);
+        if (idx === -1) return;
+
+        const bill = bills[idx];
+        const nextStatus = bill.Status === 'Paid' ? 'Unpaid' : 'Paid';
+        bill.Status = nextStatus;
+        saveBillsLocal();
+        renderAll();
+
+        showToast(
+          nextStatus === 'Paid'
+            ? `"${bill.NamaBil}" marked as Paid.`
+            : `"${bill.NamaBil}" marked as Unpaid.`,
+          nextStatus === 'Paid' ? 'success' : ''
+        );
+
+        if (!apiUrl) return;
+        if (!navigator.onLine) {
+          enqueueAction({ action: 'updateBill', bill: { ID: bill.ID, Status: nextStatus } });
+          return;
+        }
+
+        try {
+          const res = await apiPost({
+            action: 'updateBill',
+            bill: { ID: bill.ID, Status: nextStatus }
+          });
+          if (res.status !== 'ok') throw new Error(res.message || 'Failed to update status.');
+        } catch (err) {
+          enqueueAction({ action: 'updateBill', bill: { ID: bill.ID, Status: nextStatus } });
+          showToast('Saved offline. Will sync automatically.', 'warn');
+        }
+      }
+
+      // Client-side Canvas Image Compression
+      function compressImageFile(file, maxDim = 1280, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Failed to read image file.'));
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Unsupported image format.'));
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                if (width >= height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+
+              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              const base64Len = dataUrl.split(',')[1]?.length || 0;
+              const approxBytes = Math.round((base64Len * 3) / 4);
+
+              resolve({
+                dataUrl,
+                mimeType: 'image/jpeg',
+                fileName: `receipt_${Date.now()}.jpg`,
+                originalSize: file.size || approxBytes,
+                compressedSize: approxBytes
+              });
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleReceiptFileSelected(inputEl) {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        inputEl.value = '';
+
+        els.receiptPreview.classList.remove('hidden');
+        els.receiptStatusText.textContent = 'Compressing image…';
+        els.receiptMetaText.textContent = `Original size: ${formatBytes(file.size)}`;
+
+        try {
+          const compressed = await compressImageFile(file);
+          pendingReceipt = compressed;
+          els.receiptThumb.src = compressed.dataUrl;
+          els.receiptStatusText.textContent = 'Receipt ready to upload';
+          els.receiptMetaText.textContent =
+            `${formatBytes(compressed.originalSize)} → ${formatBytes(compressed.compressedSize)}`;
+          showToast('Receipt image compressed.', 'success');
+        } catch (err) {
+          pendingReceipt = null;
+          if (!existingReceiptUrl) els.receiptPreview.classList.add('hidden');
+          showToast(err.message || 'Failed to process image.', 'error');
+        }
+      }
+
+      // Modal Helpers
+      function setStatusActive(value) {
+        els.statusSelector.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.status === value);
+        });
+      }
+
+      function setRecurrenceActive(value) {
+        els.recurrenceSelector.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.recurrence === value);
+        });
+      }
+
+      function openBillModal(bill = null) {
+        pendingReceipt = null;
+        els.deleteConfirmBar.classList.add('hidden');
+        els.billForm.reset();
+
+        if (bill) {
+          els.billModalTitle.textContent = 'Edit Bill';
+          els.billId.value = bill.ID;
+          els.billName.value = bill.NamaBil || '';
+          const allCats = getAllCategories();
+          els.billCategory.value = allCats.some((c) => c.name === bill.Kategori) ? bill.Kategori : 'Others';
+          els.billAmount.value = bill.Jumlah ?? '';
+          els.billDueDate.value = bill.TarikhAkhir || todayISO();
+          formPayer = bill.Pembayar || SHARED_LABEL;
+          formStatus = bill.Status || 'Unpaid';
+          formRecurrence = VALID_RECURRENCES.includes(bill.Recurrence) ? bill.Recurrence : 'None';
+          existingReceiptUrl = safeUrl(bill.ResitURL);
+          els.deleteBillBtn.classList.remove('hidden');
+        } else {
+          els.billModalTitle.textContent = 'Add New Bill';
+          els.billId.value = '';
+          els.billCategory.value = 'Utilities';
+          // Default due date to the currently viewed month
+          const today = todayISO();
+          els.billDueDate.value = viewAllMonths || selectedMonth === today.slice(0, 7)
+            ? today
+            : clampDueDateForMonth(selectedMonth, Number(today.slice(8, 10)) || 1);
+          formPayer = SHARED_LABEL;
+          formStatus = 'Unpaid';
+          formRecurrence = 'None';
+          existingReceiptUrl = '';
+          els.deleteBillBtn.classList.add('hidden');
+        }
+
+        renderPayerSelector(formPayer);
+        setStatusActive(formStatus);
+        setRecurrenceActive(formRecurrence);
+
+        if (existingReceiptUrl) {
+          els.receiptThumb.src = existingReceiptUrl;
+          els.receiptStatusText.textContent = 'Attached receipt';
+          els.receiptMetaText.textContent = 'Tap image to enlarge';
+          els.receiptPreview.classList.remove('hidden');
+        } else {
+          els.receiptPreview.classList.add('hidden');
+        }
+
+        els.inlineCustomCatRow.classList.add('hidden');
+        els.inlineCustomCatInput.value = '';
+        els.billModal.classList.add('open');
+      }
+
+      function closeBillModal() {
+        els.billModal.classList.remove('open');
+        els.deleteConfirmBar.classList.add('hidden');
+      }
+
+      function openSettingsModal(focusAddress = false) {
+        els.apiUrlInput.value = apiUrl;
+        els.houseAddressInput.value = houseAddress;
+        els.queueCountText.textContent = `${pendingQueue.length} pending`;
+        renderMembersUI();
+        els.settingsModal.classList.add('open');
+        if (focusAddress) {
+          setTimeout(() => els.houseAddressInput.focus(), 220);
+        }
+      }
+
+      function closeSettingsModal() {
+        els.settingsModal.classList.remove('open');
+      }
+
+      function openLightbox(url, title = 'Receipt Preview') {
+        const clean = safeUrl(url);
+        if (!clean) return;
+        isZoomed = false;
+        els.lightboxImg.classList.remove('zoomed');
+        els.lightboxZoomBtn.textContent = 'Zoom 2×';
+        els.lightboxTitle.textContent = title;
+        els.lightboxImg.src = clean;
+
+        if (/^https?:\/\//i.test(clean)) {
+          els.lightboxExternal.href = clean;
+          els.lightboxExternal.classList.remove('hidden');
+        } else {
+          els.lightboxExternal.classList.add('hidden');
+        }
+
+        els.lightboxModal.classList.add('open');
+      }
+
+      function closeLightbox() {
+        els.lightboxModal.classList.remove('open');
+        els.lightboxImg.src = '';
+      }
+
+      // Form Submit
+      async function handleBillSubmit(e) {
+        e.preventDefault();
+        const name = els.billName.value.trim();
+        const amount = parseFloat(els.billAmount.value);
+        if (!name || isNaN(amount) || amount <= 0) {
+          showToast('Please enter a valid bill name and amount.', 'warn');
+          return;
+        }
+
+        const isEdit = Boolean(els.billId.value);
+        const id = isEdit ? els.billId.value : generateId();
+        const action = isEdit ? 'updateBill' : 'saveBill';
+
+        const categoryVal = els.billCategory.value === ADD_CUSTOM_CAT_VALUE
+          ? (addCustomCategory(els.inlineCustomCatInput.value) || 'Others')
+          : els.billCategory.value;
+
+        const billData = {
+          ID: id,
+          NamaBil: name,
+          Kategori: categoryVal,
+          Jumlah: Math.round(amount * 100) / 100,
+          TarikhAkhir: els.billDueDate.value || todayISO(),
+          Status: formStatus,
+          Pembayar: formPayer,
+          ResitURL: existingReceiptUrl || '',
+          Recurrence: formRecurrence
+        };
+
+        const receiptToUpload = pendingReceipt ? { ...pendingReceipt } : null;
+
+        els.saveBillBtn.disabled = true;
+        els.saveBillBtn.textContent = receiptToUpload && apiUrl && navigator.onLine
+          ? 'Uploading receipt…'
+          : 'Saving…';
+
+        try {
+          if (receiptToUpload) billData.ResitURL = receiptToUpload.dataUrl;
+
+          if (isEdit) {
+            const idx = bills.findIndex((b) => b.ID === id);
+            if (idx !== -1) bills[idx] = { ...billData };
+            else bills.push({ ...billData });
+          } else {
+            bills.push({ ...billData });
+          }
+          saveBillsLocal();
+          renderAll();
+
+          if (!apiUrl) {
+            closeBillModal();
+            showToast(isEdit ? 'Bill updated (Local).' : 'Bill saved (Local).', 'success');
+            return;
+          }
+
+          if (!navigator.onLine) {
+            enqueueAction({
+              action,
+              bill: { ...billData, ResitURL: existingReceiptUrl || '' },
+              receipt: receiptToUpload
+            });
+            closeBillModal();
+            showToast('Saved offline. Will sync when back online.', 'warn');
+            return;
+          }
+
+          const serverBill = { ...billData, ResitURL: existingReceiptUrl || '' };
+          if (receiptToUpload) {
+            const uploadedUrl = await uploadReceiptIfNeeded(serverBill, receiptToUpload);
+            serverBill.ResitURL = uploadedUrl;
+            const idx = bills.findIndex((b) => b.ID === id);
+            if (idx !== -1) {
+              bills[idx].ResitURL = uploadedUrl;
+              saveBillsLocal();
+              renderAll();
+            }
+          }
+
+          const res = await apiPost({ action, bill: serverBill });
+          if (res.status !== 'ok') {
+            throw new Error(res.message || 'Failed to save to Google Sheets.');
+          }
+
+          closeBillModal();
+          showToast(isEdit ? 'Bill updated!' : 'Bill saved!', 'success');
+        } catch (err) {
+          console.error('Save bill error:', err);
+          enqueueAction({
+            action,
+            bill: { ...billData, ResitURL: existingReceiptUrl || '' },
+            receipt: receiptToUpload
+          });
+          closeBillModal();
+          showToast('Saved offline (could not reach server).', 'warn');
+        } finally {
+          els.saveBillBtn.disabled = false;
+          els.saveBillBtn.textContent = 'Save Bill';
+        }
+      }
+
+      async function handleDeleteBillConfirmed() {
+        const id = els.billId.value;
+        if (!id) return;
+
+        bills = bills.filter((b) => b.ID !== id);
+        saveBillsLocal();
+        renderAll();
+        closeBillModal();
+
+        if (!apiUrl) {
+          showToast('Bill deleted (Local).');
+          return;
+        }
+        if (!navigator.onLine) {
+          enqueueAction({ action: 'deleteBill', ID: id });
+          showToast('Deleted offline. Will sync automatically.', 'warn');
+          return;
+        }
+
+        try {
+          const res = await apiPost({ action: 'deleteBill', ID: id });
+          if (res.status !== 'ok') throw new Error(res.message || 'Failed to delete bill.');
+          showToast('Bill deleted.', 'success');
+        } catch (err) {
+          enqueueAction({ action: 'deleteBill', ID: id });
+          showToast('Deleted locally. Will sync automatically.', 'warn');
+        }
+      }
+
+      // Event Listeners
+      function bindEvents() {
+        els.addBillBtn.addEventListener('click', () => openBillModal());
+        els.closeBillModal.addEventListener('click', closeBillModal);
+        els.billModal.addEventListener('click', (e) => {
+          if (e.target === els.billModal) closeBillModal();
+        });
+
+        els.settingsBtn.addEventListener('click', () => openSettingsModal(false));
+        els.headerAddressBtn.addEventListener('click', () => openSettingsModal(true));
+        els.closeSettingsModal.addEventListener('click', closeSettingsModal);
+        els.settingsModal.addEventListener('click', (e) => {
+          if (e.target === els.settingsModal) closeSettingsModal();
+        });
+
+        els.syncBtn.addEventListener('click', () => flushQueueAndFetch({ silent: false }));
+
+        // Month switcher
+        els.prevMonthBtn.addEventListener('click', () => {
+          if (viewAllMonths) return;
+          selectedMonth = shiftMonth(selectedMonth, -1);
+          ensureRecurringBillsForMonth(selectedMonth);
+          renderAll();
+        });
+        els.nextMonthBtn.addEventListener('click', () => {
+          if (viewAllMonths) return;
+          selectedMonth = shiftMonth(selectedMonth, 1);
+          ensureRecurringBillsForMonth(selectedMonth);
+          renderAll();
+        });
+        els.todayMonthBtn.addEventListener('click', () => {
+          viewAllMonths = false;
+          selectedMonth = currentMonthYM();
+          ensureRecurringBillsForMonth(selectedMonth);
+          renderAll();
+        });
+        els.allMonthsBtn.addEventListener('click', () => {
+          viewAllMonths = !viewAllMonths;
+          if (!viewAllMonths) {
+            ensureRecurringBillsForMonth(selectedMonth);
+          }
+          renderAll();
+        });
+
+        // House address
+        els.saveAddressBtn.addEventListener('click', saveAddress);
+        els.houseAddressInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveAddress();
+          }
+        });
+
+        // Household members
+        els.addMemberBtn.addEventListener('click', addMember);
+        els.newMemberInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addMember();
+          }
+        });
+        els.memberChipsList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-remove-member]');
+          if (!btn) return;
+          removeMember(btn.dataset.removeMember);
+        });
+
+        // Filters
+        els.statusFilters.addEventListener('click', (e) => {
+          const btn = e.target.closest('.filter-pill');
+          if (!btn) return;
+          activeStatus = btn.dataset.status;
+          els.statusFilters.querySelectorAll('.filter-pill').forEach((p) => {
+            p.classList.toggle('active', p === btn);
+          });
+          renderBillList();
+        });
+
+        // Category filter dropdown & shortcut
+        els.categoryFilterSelect.addEventListener('change', () => {
+          activeCategory = els.categoryFilterSelect.value;
+          renderBillList();
+        });
+        els.manageCatsShortcutBtn.addEventListener('click', () => {
+          openSettingsModal(false);
+          setTimeout(() => els.newCategoryInput.focus(), 220);
+        });
+
+        // Custom categories in Settings
+        els.addCategoryBtn.addEventListener('click', () => {
+          if (addCustomCategory(els.newCategoryInput.value)) {
+            els.newCategoryInput.value = '';
+          }
+        });
+        els.newCategoryInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (addCustomCategory(els.newCategoryInput.value)) {
+              els.newCategoryInput.value = '';
+            }
+          }
+        });
+        els.categoryChipsList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-remove-cat]');
+          if (!btn) return;
+          removeCustomCategory(btn.dataset.removeCat);
+        });
+
+        // Inline custom category in Add/Edit Bill modal
+        els.billCategory.addEventListener('change', () => {
+          const showInline = els.billCategory.value === ADD_CUSTOM_CAT_VALUE;
+          els.inlineCustomCatRow.classList.toggle('hidden', !showInline);
+          if (showInline) {
+            setTimeout(() => els.inlineCustomCatInput.focus(), 50);
+          }
+        });
+        const confirmInlineCat = () => {
+          const created = addCustomCategory(els.inlineCustomCatInput.value);
+          if (created) {
+            els.billCategory.value = created;
+            els.inlineCustomCatInput.value = '';
+            els.inlineCustomCatRow.classList.add('hidden');
+          }
+        };
+        els.inlineCustomCatAddBtn.addEventListener('click', confirmInlineCat);
+        els.inlineCustomCatInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            confirmInlineCat();
+          }
+        });
+
+        // Background wallpaper controls
+        els.wpModeTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-wp-mode]');
+          if (!btn) return;
+          wallpaper.mode = btn.dataset.wpMode;
+          applyWallpaper();
+          saveWallpaperLocal();
+        });
+
+        els.wpColorPicker.addEventListener('input', () => {
+          wallpaper.mode = 'color';
+          wallpaper.color = els.wpColorPicker.value;
+          applyWallpaper();
+          saveWallpaperLocal();
+        });
+
+        els.wpSwatches.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-wp-swatch]');
+          if (!btn) return;
+          wallpaper.mode = 'color';
+          wallpaper.color = btn.dataset.wpSwatch;
+          applyWallpaper();
+          saveWallpaperLocal();
+        });
+
+        els.wpUploadBtn.addEventListener('click', () => els.wpPhotoInput.click());
+        els.wpPhotoInput.addEventListener('change', async () => {
+          const file = els.wpPhotoInput.files && els.wpPhotoInput.files[0];
+          if (!file) return;
+          els.wpPhotoInput.value = '';
+          try {
+            const compressed = await compressImageFile(file, 1280, 0.72);
+            wallpaper.mode = 'photo';
+            wallpaper.photo = compressed.dataUrl;
+            els.wpPhotoMeta.textContent = `${formatBytes(compressed.compressedSize)} • Saved locally`;
+            applyWallpaper();
+            saveWallpaperLocal();
+            showToast('Background photo updated.', 'success');
+          } catch (err) {
+            showToast(err.message || 'Failed to load photo.', 'error');
+          }
+        });
+
+        els.wpRemovePhotoBtn.addEventListener('click', () => {
+          wallpaper.photo = '';
+          wallpaper.mode = 'none';
+          applyWallpaper();
+          saveWallpaperLocal();
+          showToast('Background photo removed.');
+        });
+
+        els.wpBlurSlider.addEventListener('input', () => {
+          wallpaper.blur = Number(els.wpBlurSlider.value) || 0;
+          applyWallpaper();
+          saveWallpaperLocal();
+        });
+
+        // Bill list delegated actions
+        els.billListContainer.addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-action="toggle-status"]');
+          if (toggleBtn) {
+            e.stopPropagation();
+            toggleBillStatus(toggleBtn.dataset.id);
+            return;
+          }
+          const receiptBtn = e.target.closest('[data-action="view-receipt"]');
+          if (receiptBtn) {
+            e.stopPropagation();
+            const bill = bills.find((b) => b.ID === receiptBtn.dataset.id);
+            if (bill && bill.ResitURL) {
+              openLightbox(bill.ResitURL, `Receipt — ${bill.NamaBil}`);
+            }
+            return;
+          }
+          const editTarget = e.target.closest('[data-action="edit"]');
+          if (editTarget) {
+            const bill = bills.find((b) => b.ID === editTarget.dataset.id);
+            if (bill) openBillModal(bill);
+          }
+        });
+
+        // Dynamic payer selector
+        els.payerSelector.addEventListener('click', (e) => {
+          const btn = e.target.closest('.payer-pill-btn');
+          if (!btn) return;
+          formPayer = btn.dataset.payer;
+          renderPayerSelector(formPayer);
+        });
+
+        // Status selector
+        els.statusSelector.addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          formStatus = btn.dataset.status;
+          setStatusActive(formStatus);
+        });
+
+        // Recurrence selector
+        els.recurrenceSelector.addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          formRecurrence = btn.dataset.recurrence;
+          setRecurrenceActive(formRecurrence);
+        });
+
+        // Receipt inputs
+        els.cameraBtn.addEventListener('click', () => els.cameraInput.click());
+        els.galleryBtn.addEventListener('click', () => els.galleryInput.click());
+        els.cameraInput.addEventListener('change', () => handleReceiptFileSelected(els.cameraInput));
+        els.galleryInput.addEventListener('change', () => handleReceiptFileSelected(els.galleryInput));
+
+        els.receiptThumb.addEventListener('click', () => {
+          const src = pendingReceipt ? pendingReceipt.dataUrl : existingReceiptUrl;
+          if (src) openLightbox(src, 'Receipt Preview');
+        });
+
+        els.removeReceiptBtn.addEventListener('click', () => {
+          pendingReceipt = null;
+          existingReceiptUrl = '';
+          els.receiptPreview.classList.add('hidden');
+        });
+
+        // Form submit & delete
+        els.billForm.addEventListener('submit', handleBillSubmit);
+        els.deleteBillBtn.addEventListener('click', () => els.deleteConfirmBar.classList.remove('hidden'));
+        els.cancelDeleteBtn.addEventListener('click', () => els.deleteConfirmBar.classList.add('hidden'));
+        els.confirmDeleteBtn.addEventListener('click', handleDeleteBillConfirmed);
+
+        // Settings actions
+        els.saveSettingsBtn.addEventListener('click', () => {
+          const val = els.apiUrlInput.value.trim();
+          apiUrl = val;
+          localStorage.setItem(STORAGE_KEYS.API_URL, val);
+          updateSyncBanner();
+          closeSettingsModal();
+          if (val) {
+            showToast('URL saved. Syncing bills…', 'success');
+            flushQueueAndFetch({ silent: false });
+          } else {
+            showToast('URL cleared. Local mode active.');
+          }
+        });
+
+        els.testConnectionBtn.addEventListener('click', async () => {
+          const testUrl = els.apiUrlInput.value.trim();
+          if (!testUrl) {
+            showToast('Enter your Apps Script URL first.', 'warn');
+            return;
+          }
+          els.testConnectionBtn.disabled = true;
+          els.testConnectionBtn.textContent = 'Testing…';
+          try {
+            const sep = testUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${testUrl}${sep}action=ping`, { method: 'GET', cache: 'no-store' });
+            const data = await res.json();
+            if (data.status === 'ok') {
+              showToast('Connection successful! ✓', 'success');
+            } else {
+              throw new Error(data.message || 'Invalid response.');
+            }
+          } catch (err) {
+            showToast('Connection failed: ' + (err.message || err), 'error');
+          } finally {
+            els.testConnectionBtn.disabled = false;
+            els.testConnectionBtn.textContent = 'Test';
+          }
+        });
+
+        els.loadDemoBtn.addEventListener('click', () => {
+          bills = getSampleBills();
+          saveBillsLocal();
+          renderAll();
+          closeSettingsModal();
+          showToast('Sample bills loaded.', 'success');
+        });
+
+        els.clearCacheBtn.addEventListener('click', () => {
+          bills = [];
+          pendingQueue = [];
+          localStorage.setItem(STORAGE_KEYS.INITIALIZED, '1');
+          saveBillsLocal();
+          saveQueueLocal();
+          renderAll();
+          closeSettingsModal();
+          showToast('Local data cleared.');
+        });
+
+        // Lightbox
+        els.closeLightboxBtn.addEventListener('click', closeLightbox);
+        els.lightboxStage.addEventListener('click', (e) => {
+          if (e.target === els.lightboxStage) closeLightbox();
+        });
+        const toggleZoom = () => {
+          isZoomed = !isZoomed;
+          els.lightboxImg.classList.toggle('zoomed', isZoomed);
+          els.lightboxZoomBtn.textContent = isZoomed ? 'Zoom 1×' : 'Zoom 2×';
+        };
+        els.lightboxZoomBtn.addEventListener('click', toggleZoom);
+        els.lightboxImg.addEventListener('click', toggleZoom);
+
+        // Keyboard ESC
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          if (els.lightboxModal.classList.contains('open')) closeLightbox();
+          else if (els.billModal.classList.contains('open')) closeBillModal();
+          else if (els.settingsModal.classList.contains('open')) closeSettingsModal();
+        });
+
+        // Online / Offline listeners
+        window.addEventListener('online', () => {
+          updateSyncBanner();
+          if (apiUrl) flushQueueAndFetch({ silent: true });
+        });
+        window.addEventListener('offline', () => {
+          updateSyncBanner();
+          showToast('You are now offline.', 'warn');
+        });
+      }
+
+      // Register Service Worker
+      function registerSW() {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => {
+              console.warn('Service Worker registration failed:', err);
+            });
+          });
+        }
+      }
+
+      // Init
+      loadState();
+      ensureRecurringBillsForMonth(selectedMonth, { silent: true });
+      renderCategoryUI();
+      bindEvents();
+      renderAll();
+      registerSW();
+
+      if (apiUrl && navigator.onLine) {
+        flushQueueAndFetch({ silent: true });
+      }
+    })();
+  </script>
+</body>
+</html>
