@@ -243,7 +243,7 @@
 
     .address-bar {
       display: inline-flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 6px;
       min-width: 0;
       flex: 1;
@@ -264,12 +264,13 @@
     .address-bar svg {
       flex-shrink: 0;
       color: var(--secondary);
+      margin-top: 2px;
     }
 
     .address-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.35;
     }
 
     .address-text.placeholder {
@@ -685,6 +686,199 @@
       place-items: center;
       font-size: 14px;
       line-height: 1;
+    }
+
+    /* Main View Tabs (Bills | By User) */
+    .view-tabs {
+      margin: 14px 16px 2px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-tab-btn {
+      height: 36px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .view-tab-btn.active {
+      background: var(--primary);
+      color: var(--header-text);
+      box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.22);
+    }
+
+    /* Payment By User Cards */
+    .user-summary-list {
+      padding: 8px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .user-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+    }
+
+    .user-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .user-card-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .user-card-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .user-card-count {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .user-card-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .user-card-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .user-stat-pill {
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-stat-pill.paid {
+      background: var(--paid-soft);
+      color: #065F46;
+      font-weight: 700;
+    }
+
+    .user-stat-pill.unpaid {
+      background: var(--unpaid-soft);
+      color: #92400E;
+      font-weight: 700;
+    }
+
+    .user-mini-bills {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .user-mini-bill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .user-mini-bill:active {
+      background: var(--primary-soft);
+    }
+
+    .user-mini-bill-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .user-mini-bill-name {
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .user-mini-bill-amt {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Clear Data Lock Row */
+    .clear-lock-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .lock-toggle-btn {
+      height: 40px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .lock-toggle-btn.unlocked {
+      background: #FFF1F2;
+      border-color: #FECDD3;
+      color: var(--overdue);
     }
 
     /* Filters */
@@ -1713,8 +1907,8 @@
 
         <div class="settlement-box hidden" id="settlementBox">
           <div class="settlement-header">
-            <span class="settlement-title">Split Settlement</span>
-            <span class="settlement-note">Paid bills • equal split</span>
+            <span class="settlement-title">Full Payment Contribution</span>
+            <span class="settlement-note">Paid in full • no split/owes</span>
           </div>
           <div class="settlement-list" id="settlementList"></div>
         </div>
@@ -1729,8 +1923,14 @@
       </div>
     </section>
 
+    <!-- Main View Tabs -->
+    <div class="view-tabs" id="viewTabs" role="tablist" aria-label="View mode">
+      <button type="button" class="view-tab-btn active" data-view="bills" role="tab" aria-selected="true">Bills</button>
+      <button type="button" class="view-tab-btn" data-view="users" role="tab" aria-selected="false">By User</button>
+    </div>
+
     <!-- Filters -->
-    <section class="filters" aria-label="Filter Bills">
+    <section class="filters" id="filtersSection" aria-label="Filter Bills">
       <div class="search-wrap">
         <span class="search-icon" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1754,12 +1954,13 @@
     </section>
 
     <!-- Bill List -->
-    <div class="list-header">
-      <div class="list-title">Bills</div>
+    <div class="list-header" id="listHeader">
+      <div class="list-title" id="listTitle">Bills</div>
       <div class="list-count" id="listCount">0 bills</div>
     </div>
 
     <main id="billListContainer"></main>
+    <section id="userPaymentContainer" class="hidden" aria-label="Payments by user"></section>
 
     <!-- Floating Action Button -->
     <div class="fab-container">
@@ -2005,9 +2206,12 @@
             All bills are saved locally on this device first. When online with a Web App URL configured, changes automatically sync to Google Sheets.
           </div>
 
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;align-items:center;">
             <button type="button" class="btn btn-secondary" style="flex:1;height:40px;font-size:13px;" id="loadDemoBtn">Load Sample Bills</button>
-            <button type="button" class="btn btn-danger" style="height:40px;font-size:13px;" id="clearCacheBtn">Clear Data</button>
+            <div class="clear-lock-row">
+              <button type="button" class="lock-toggle-btn" id="clearLockBtn" aria-label="Unlock clear data">🔒 Locked</button>
+              <button type="button" class="btn btn-danger" style="height:40px;font-size:13px;padding:0 12px;" id="clearCacheBtn" disabled>Clear</button>
+            </div>
           </div>
 
           <details class="guide">
@@ -2138,12 +2342,17 @@
       let houseAddress = '';
       let pendingQueue = [];
       let apiUrl = '';
+      const AUTO_SYNC_DELAY_MS = 60 * 1000; // 1 minute
+
       let activeStatus = 'All';
       let activeCategory = 'All';
+      let activeView = 'bills'; // 'bills' | 'users'
       let searchQuery = '';
       let selectedMonth = currentMonthYM();
       let viewAllMonths = false;
       let isSyncing = false;
+      let autoSyncTimer = null;
+      let clearUnlocked = false;
       let isZoomed = false;
 
       // Form temp state
@@ -2182,11 +2391,16 @@
         copySummaryBtn: $('copySummaryBtn'),
         searchInput: $('searchInput'),
         searchClearBtn: $('searchClearBtn'),
+        viewTabs: $('viewTabs'),
+        filtersSection: $('filtersSection'),
+        listHeader: $('listHeader'),
+        listTitle: $('listTitle'),
         statusFilters: $('statusFilters'),
         categoryFilterSelect: $('categoryFilterSelect'),
         manageCatsShortcutBtn: $('manageCatsShortcutBtn'),
         listCount: $('listCount'),
         billListContainer: $('billListContainer'),
+        userPaymentContainer: $('userPaymentContainer'),
         addBillBtn: $('addBillBtn'),
 
         billModal: $('billModal'),
@@ -2250,6 +2464,7 @@
         saveSettingsBtn: $('saveSettingsBtn'),
         testConnectionBtn: $('testConnectionBtn'),
         loadDemoBtn: $('loadDemoBtn'),
+        clearLockBtn: $('clearLockBtn'),
         clearCacheBtn: $('clearCacheBtn'),
 
         lightboxModal: $('lightboxModal'),
@@ -2704,7 +2919,26 @@
           els.syncText.textContent = `${pendingQueue.length} pending`;
           return;
         }
+        if (autoSyncTimer) {
+          els.syncDot.classList.add('syncing');
+          els.syncText.textContent = 'Sync in 1m';
+          return;
+        }
         els.syncText.textContent = 'Synced';
+      }
+
+      // Auto-sync 1 minute after the last change
+      function scheduleAutoSync() {
+        if (!apiUrl) return;
+        if (autoSyncTimer) clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => {
+          autoSyncTimer = null;
+          updateSyncBanner();
+          if (navigator.onLine) {
+            flushQueueAndFetch({ silent: true });
+          }
+        }, AUTO_SYNC_DELAY_MS);
+        updateSyncBanner();
       }
 
       // API Calls (Google Apps Script)
@@ -2764,6 +2998,11 @@
           return;
         }
         if (isSyncing) return;
+
+        if (autoSyncTimer) {
+          clearTimeout(autoSyncTimer);
+          autoSyncTimer = null;
+        }
 
         isSyncing = true;
         updateSyncBanner();
@@ -2953,6 +3192,7 @@
         saveAddressLocal();
         renderAddressUI();
         syncSettingsToCloud({ address: houseAddress });
+        scheduleAutoSync();
         showToast(houseAddress ? 'House address saved.' : 'House address cleared.', houseAddress ? 'success' : '');
       }
 
@@ -3147,80 +3387,116 @@
         }).join('');
         els.payerSummaryStrip.innerHTML = stripHtml;
 
-        // Split Settlement Calculator (Who Owes Whom — based on Paid bills)
-        renderSettlement(scopedBills);
-      }
+      function computeFullPaymentSummary(scopedBills) {
+        const totals = new Map();
+        members.forEach((m) => totals.set(m, 0));
+        totals.set(SHARED_LABEL, 0);
 
-      function computeSettlement(scopedBills) {
-        if (members.length < 2) return [];
-        const n = members.length;
-        const balances = new Map();
-        members.forEach((m) => balances.set(m, 0));
-
-        let hasMemberPaid = false;
+        let totalPaid = 0;
         for (const b of scopedBills) {
           if (b.Status !== 'Paid') continue;
-          const payer = b.Pembayar || SHARED_LABEL;
-          if (!balances.has(payer)) continue; // Skip Shared or removed members
           const amt = Number(b.Jumlah) || 0;
           if (amt <= 0) continue;
-          hasMemberPaid = true;
-          const share = amt / n;
-          members.forEach((m) => {
-            balances.set(m, balances.get(m) + (m === payer ? amt - share : -share));
-          });
+          const payer = b.Pembayar || SHARED_LABEL;
+          totals.set(payer, (totals.get(payer) || 0) + amt);
+          totalPaid += amt;
         }
-
-        if (!hasMemberPaid) return [];
-
-        const debtors = [];
-        const creditors = [];
-        balances.forEach((bal, name) => {
-          const rounded = Math.round(bal * 100) / 100;
-          if (rounded < -0.01) debtors.push({ name, amt: -rounded });
-          else if (rounded > 0.01) creditors.push({ name, amt: rounded });
-        });
-
-        debtors.sort((a, b) => b.amt - a.amt);
-        creditors.sort((a, b) => b.amt - a.amt);
-
-        const transfers = [];
-        let i = 0;
-        let j = 0;
-        while (i < debtors.length && j < creditors.length) {
-          const pay = Math.min(debtors[i].amt, creditors[j].amt);
-          if (pay > 0.01) {
-            transfers.push({
-              from: debtors[i].name,
-              to: creditors[j].name,
-              amount: Math.round(pay * 100) / 100
-            });
-          }
-          debtors[i].amt -= pay;
-          creditors[j].amt -= pay;
-          if (debtors[i].amt <= 0.01) i++;
-          if (creditors[j].amt <= 0.01) j++;
-        }
-        return transfers;
+        return { totals, totalPaid };
       }
 
       function renderSettlement(scopedBills) {
-        if (members.length < 2) {
-          els.settlementBox.classList.add('hidden');
-          return;
-        }
+        const { totals, totalPaid } = computeFullPaymentSummary(scopedBills);
         els.settlementBox.classList.remove('hidden');
-        const transfers = computeSettlement(scopedBills);
-        if (transfers.length === 0) {
-          els.settlementList.innerHTML = `<div class="settlement-settled">All settled ✓</div>`;
+
+        if (totalPaid <= 0) {
+          els.settlementList.innerHTML = `<div class="settlement-settled" style="color:var(--text-muted);">No paid bills recorded yet.</div>`;
           return;
         }
-        els.settlementList.innerHTML = transfers.map((t) => `
-          <div class="settlement-row">
-            <span><strong>${escapeHtml(t.from)}</strong> owes <strong>${escapeHtml(t.to)}</strong></span>
-            <span class="settlement-amt tabular">${formatRM(t.amount)}</span>
-          </div>
-        `).join('');
+
+        const entries = Array.from(totals.entries()).filter(([, amt]) => amt > 0);
+        els.settlementList.innerHTML = entries.map(([name, amt]) => {
+          const pct = Math.round((amt / totalPaid) * 100);
+          const style = getMemberStyle(name);
+          return `
+            <div class="settlement-row">
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <span class="payer-dot" style="background:${style.dot};"></span>
+                <span><strong>${escapeHtml(name)}</strong> paid full</span>
+              </span>
+              <span class="settlement-amt tabular">${formatRM(amt)} <span style="font-weight:600;color:var(--text-muted);">(${pct}%)</span></span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderUserPayments() {
+        const scopedBills = getBillsInScope();
+        const groups = new Map();
+        members.forEach((m) => groups.set(m, []));
+        groups.set(SHARED_LABEL, []);
+
+        for (const b of scopedBills) {
+          const payer = b.Pembayar || SHARED_LABEL;
+          if (!groups.has(payer)) groups.set(payer, []);
+          groups.get(payer).push(b);
+        }
+
+        const entries = Array.from(groups.entries());
+        els.listTitle.textContent = 'Payments by User';
+        els.listCount.textContent = `${entries.length} profiles`;
+
+        const html = entries.map(([name, items]) => {
+          const style = getMemberStyle(name);
+          const initial = name === SHARED_LABEL ? '⌂' : escapeHtml(name.slice(0, 1).toUpperCase());
+          let paid = 0;
+          let unpaid = 0;
+          for (const b of items) {
+            const amt = Number(b.Jumlah) || 0;
+            if (b.Status === 'Paid') paid += amt;
+            else unpaid += amt;
+          }
+          const total = paid + unpaid;
+          const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+
+          const miniBillsHtml = items.length > 0
+            ? items
+                .sort((a, b) => String(a.TarikhAkhir || '').localeCompare(String(b.TarikhAkhir || '')))
+                .map((b) => `
+                  <div class="user-mini-bill" data-action="edit" data-id="${escapeHtml(b.ID)}">
+                    <div class="user-mini-bill-left">
+                      <span>${b.Status === 'Paid' ? '✅' : '⏳'}</span>
+                      <span class="user-mini-bill-name">${escapeHtml(b.NamaBil)}</span>
+                    </div>
+                    <span class="user-mini-bill-amt tabular">${formatRM(b.Jumlah)}</span>
+                  </div>
+                `).join('')
+            : `<div style="font-size:12px;color:var(--text-muted);padding-top:4px;">No bills assigned for this period.</div>`;
+
+          return `
+            <article class="user-card">
+              <div class="user-card-head">
+                <div class="user-card-id">
+                  <div class="user-avatar" style="background:${style.bg};color:${style.text};">${initial}</div>
+                  <div>
+                    <div class="user-card-name">${escapeHtml(name)}</div>
+                    <div class="user-card-count">${billWord(items.length)} • ${pct}% paid</div>
+                  </div>
+                </div>
+                <div class="user-card-total tabular">${formatRM(total)}</div>
+              </div>
+              <div class="progress-track" style="height:6px;margin:0 0 10px;">
+                <div class="progress-fill" style="width:${pct}%;background:${style.dot};"></div>
+              </div>
+              <div class="user-card-stats">
+                <div class="user-stat-pill paid"><span>Paid</span><span class="tabular">${formatRM(paid)}</span></div>
+                <div class="user-stat-pill unpaid"><span>Unpaid</span><span class="tabular">${formatRM(unpaid)}</span></div>
+              </div>
+              <div class="user-mini-bills">${miniBillsHtml}</div>
+            </article>
+          `;
+        }).join('');
+
+        els.userPaymentContainer.innerHTML = `<div class="user-summary-list">${html}</div>`;
       }
 
       async function copyMonthlySummary() {
@@ -3250,6 +3526,17 @@
         lines.push(`✅ Paid: ${formatRM(paid)}`);
         lines.push(`⏳ Unpaid: ${formatRM(unpaid)}`);
 
+        const { totals, totalPaid } = computeFullPaymentSummary(scopedBills);
+        if (totalPaid > 0) {
+          lines.push('');
+          lines.push('*Paid in Full by Member:*');
+          Array.from(totals.entries())
+            .filter(([, amt]) => amt > 0)
+            .forEach(([name, amt]) => {
+              lines.push(`• ${name}: ${formatRM(amt)}`);
+            });
+        }
+
         if (unpaidItems.length > 0) {
           lines.push('');
           lines.push('*Unpaid Bills:*');
@@ -3258,15 +3545,6 @@
             .forEach((b) => {
               lines.push(`• ${b.NamaBil} — ${formatRM(b.Jumlah)} (due ${formatDate(b.TarikhAkhir)}, ${b.Pembayar})`);
             });
-        }
-
-        const transfers = computeSettlement(scopedBills);
-        if (transfers.length > 0) {
-          lines.push('');
-          lines.push('*Split Settlement (Paid bills):*');
-          transfers.forEach((t) => {
-            lines.push(`• ${t.from} → ${t.to}: ${formatRM(t.amount)}`);
-          });
         }
 
         const text = lines.join('\n');
@@ -3382,8 +3660,27 @@
         renderMonthBar();
         renderSummary();
         renderBillList();
+        renderViewState();
         updateSyncBanner();
         els.queueCountText.textContent = `${pendingQueue.length} pending`;
+      }
+
+      function renderViewState() {
+        const showUsers = activeView === 'users';
+        els.viewTabs.querySelectorAll('.view-tab-btn').forEach((btn) => {
+          const isActive = btn.dataset.view === activeView;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+        els.filtersSection.classList.toggle('hidden', showUsers);
+        els.billListContainer.classList.toggle('hidden', showUsers);
+        els.userPaymentContainer.classList.toggle('hidden', !showUsers);
+        if (showUsers) {
+          renderUserPayments();
+        } else {
+          els.listTitle.textContent = 'Bills';
+          els.listCount.textContent = billWord(getFilteredBills().length);
+        }
       }
 
       // Household Member Management
@@ -3401,6 +3698,7 @@
         els.newMemberInput.value = '';
         renderAll();
         syncSettingsToCloud({ members: [...members] });
+        scheduleAutoSync();
         showToast(`Added "${name}" to household.`, 'success');
       }
 
@@ -3413,6 +3711,7 @@
         saveMembersLocal();
         renderAll();
         syncSettingsToCloud({ members: [...members] });
+        scheduleAutoSync();
         showToast(`Removed "${name}".`);
       }
 
@@ -3446,8 +3745,10 @@
             bill: { ID: bill.ID, Status: nextStatus }
           });
           if (res.status !== 'ok') throw new Error(res.message || 'Failed to update status.');
+          scheduleAutoSync();
         } catch (err) {
           enqueueAction({ action: 'updateBill', bill: { ID: bill.ID, Status: nextStatus } });
+          scheduleAutoSync();
           showToast('Saved offline. Will sync automatically.', 'warn');
         }
       }
@@ -3592,10 +3893,19 @@
         els.deleteConfirmBar.classList.add('hidden');
       }
 
+      function setClearLock(unlocked) {
+        clearUnlocked = unlocked;
+        els.clearCacheBtn.disabled = !unlocked;
+        els.clearLockBtn.classList.toggle('unlocked', unlocked);
+        els.clearLockBtn.textContent = unlocked ? '🔓 Unlocked' : '🔒 Locked';
+        els.clearLockBtn.setAttribute('aria-label', unlocked ? 'Lock clear data' : 'Unlock clear data');
+      }
+
       function openSettingsModal(focusAddress = false) {
         els.apiUrlInput.value = apiUrl;
         els.houseAddressInput.value = houseAddress;
         els.queueCountText.textContent = `${pendingQueue.length} pending`;
+        setClearLock(false);
         renderMembersUI();
         els.settingsModal.classList.add('open');
         if (focusAddress) {
@@ -3604,6 +3914,7 @@
       }
 
       function closeSettingsModal() {
+        setClearLock(false);
         els.settingsModal.classList.remove('open');
       }
 
@@ -3716,6 +4027,7 @@
           }
 
           closeBillModal();
+          scheduleAutoSync();
           showToast(isEdit ? 'Bill updated!' : 'Bill saved!', 'success');
         } catch (err) {
           console.error('Save bill error:', err);
@@ -3725,6 +4037,7 @@
             receipt: receiptToUpload
           });
           closeBillModal();
+          scheduleAutoSync();
           showToast('Saved offline (could not reach server).', 'warn');
         } finally {
           els.saveBillBtn.disabled = false;
@@ -3754,9 +4067,11 @@
         try {
           const res = await apiPost({ action: 'deleteBill', ID: id });
           if (res.status !== 'ok') throw new Error(res.message || 'Failed to delete bill.');
+          scheduleAutoSync();
           showToast('Bill deleted.', 'success');
         } catch (err) {
           enqueueAction({ action: 'deleteBill', ID: id });
+          scheduleAutoSync();
           showToast('Deleted locally. Will sync automatically.', 'warn');
         }
       }
@@ -3826,6 +4141,22 @@
           const btn = e.target.closest('[data-remove-member]');
           if (!btn) return;
           removeMember(btn.dataset.removeMember);
+        });
+
+        // View tabs (Bills | By User)
+        els.viewTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-view]');
+          if (!btn) return;
+          activeView = btn.dataset.view;
+          renderViewState();
+        });
+
+        // Allow tapping bills inside "By User" tab to edit
+        els.userPaymentContainer.addEventListener('click', (e) => {
+          const editTarget = e.target.closest('[data-action="edit"]');
+          if (!editTarget) return;
+          const bill = bills.find((b) => b.ID === editTarget.dataset.id);
+          if (bill) openBillModal(bill);
         });
 
         // Copy summary button
@@ -4086,12 +4417,25 @@
           showToast('Sample bills loaded.', 'success');
         });
 
+        els.clearLockBtn.addEventListener('click', () => {
+          setClearLock(!clearUnlocked);
+          showToast(
+            clearUnlocked ? 'Clear Data unlocked.' : 'Clear Data locked.',
+            clearUnlocked ? 'warn' : ''
+          );
+        });
+
         els.clearCacheBtn.addEventListener('click', () => {
+          if (!clearUnlocked) {
+            showToast('Unlock first to clear local data.', 'warn');
+            return;
+          }
           bills = [];
           pendingQueue = [];
           localStorage.setItem(STORAGE_KEYS.INITIALIZED, '1');
           saveBillsLocal();
           saveQueueLocal();
+          setClearLock(false);
           renderAll();
           closeSettingsModal();
           showToast('Local data cleared.');
