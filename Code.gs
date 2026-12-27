@@ -14,6 +14,8 @@
  */
 
 const SHEET_NAME = 'Bil';
+const SETTINGS_SHEET_NAME = 'Settings';
+const SETTINGS_HEADERS = ['Key', 'Value'];
 const HEADERS = [
   'ID',
   'NamaBil',
@@ -60,6 +62,114 @@ function getOrCreateSheet_() {
     }
   }
   return sheet;
+}
+
+/**
+ * Gets or creates the "Settings" tab (Key | Value) for cross-device profile sync.
+ */
+function getOrCreateSettingsSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    throw new Error('This script must be bound to a Google Sheets file.');
+  }
+  let sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SETTINGS_SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(SETTINGS_HEADERS);
+    sheet.getRange(1, 1, 1, SETTINGS_HEADERS.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/**
+ * Reads household profile settings (members, address) from the Settings sheet.
+ */
+function getSettings_() {
+  const sheet = getOrCreateSettingsSheet_();
+  const lastRow = sheet.getLastRow();
+  const result = {};
+  if (lastRow <= 1) return result;
+
+  const values = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  for (let i = 0; i < values.length; i++) {
+    const key = String(values[i][0] || '').trim();
+    const rawVal = values[i][1];
+    if (!key) continue;
+    if (key === 'members') {
+      try {
+        const parsed = JSON.parse(String(rawVal || '[]'));
+        if (Array.isArray(parsed)) {
+          result.members = parsed.map(function (m) { return String(m).trim(); }).filter(Boolean);
+        }
+      } catch (err) {
+        // Ignore malformed JSON
+      }
+    } else if (key === 'address') {
+      result.address = String(rawVal || '').trim();
+    } else if (key === 'customCategories') {
+      try {
+        const parsedCats = JSON.parse(String(rawVal || '[]'));
+        if (Array.isArray(parsedCats)) {
+          result.customCategories = parsedCats.filter(function (c) { return c && c.name; });
+        }
+      } catch (err) {
+        // Ignore malformed JSON
+      }
+    }
+  }
+  return result;
+}
+
+/**
+ * Upserts a single Key/Value pair into the Settings sheet.
+ */
+function upsertSetting_(sheet, key, value) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const keys = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < keys.length; i++) {
+      if (String(keys[i][0]).trim() === key) {
+        sheet.getRange(i + 2, 2).setValue(value);
+        return;
+      }
+    }
+  }
+  sheet.appendRow([key, value]);
+}
+
+/**
+ * Saves household profile settings (members, address).
+ */
+function handleSaveSettings_(data) {
+  const sheet = getOrCreateSettingsSheet_();
+  if (Array.isArray(data.members)) {
+    const cleanMembers = data.members.map(function (m) { return String(m).trim(); }).filter(Boolean);
+    upsertSetting_(sheet, 'members', JSON.stringify(cleanMembers));
+  }
+  if (data.address !== undefined) {
+    upsertSetting_(sheet, 'address', String(data.address || '').trim());
+  }
+  if (Array.isArray(data.customCategories)) {
+    const cleanCats = data.customCategories
+      .filter(function (c) { return c && c.name; })
+      .map(function (c) {
+        return {
+          name: String(c.name).trim(),
+          icon: String(c.icon || '🏷️'),
+          bg: String(c.bg || '#E2E8F0'),
+          custom: true
+        };
+      });
+    upsertSetting_(sheet, 'customCategories', JSON.stringify(cleanCats));
+  }
+  return {
+    status: 'ok',
+    message: 'Settings saved successfully.',
+    settings: getSettings_()
+  };
 }
 
 /**
@@ -137,9 +247,11 @@ function doGet(e) {
     }
 
     const bills = listBills_();
+    const settings = getSettings_();
     return jsonResponse_({
       status: 'ok',
       bills: bills,
+      settings: settings,
       count: bills.length,
       timestamp: new Date().toISOString()
     });
@@ -187,6 +299,9 @@ function doPost(e) {
     }
     if (action === 'deleteBill') {
       return jsonResponse_(handleDeleteBill_(body.ID || body.id));
+    }
+    if (action === 'saveSettings') {
+      return jsonResponse_(handleSaveSettings_(body.settings || body));
     }
 
     return jsonResponse_({

@@ -559,6 +559,134 @@
       margin-top: 2px;
     }
 
+    /* Settlement (Who Owes Whom) */
+    .settlement-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .settlement-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .settlement-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .settlement-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .settlement-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .settlement-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .settlement-amt {
+      font-weight: 800;
+      color: var(--primary-text);
+      white-space: nowrap;
+    }
+
+    .settlement-settled {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--paid);
+    }
+
+    /* Share / Copy Summary button */
+    .summary-share-btn {
+      margin-top: 10px;
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border: 1px solid rgba(var(--primary-rgb), 0.16);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .summary-share-btn:active {
+      transform: scale(0.98);
+      opacity: 0.85;
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      line-height: 1;
+    }
+
     /* Filters */
     .filters {
       padding: 16px 16px 8px;
@@ -803,6 +931,11 @@
       background: #FFFBFB;
     }
 
+    .bill-card.is-due-soon {
+      border-color: #FCD34D;
+      background: #FFFEF8;
+    }
+
     .cat-badge {
       width: 44px;
       height: 44px;
@@ -871,6 +1004,7 @@
     }
 
     .chip-overdue { background: var(--overdue-soft); color: var(--overdue); }
+    .chip-due-soon { background: #FEF3C7; color: #92400E; }
     .chip-recurring { background: #F0FDFA; color: var(--primary-text); border: 1px solid #99F6E4; }
 
     .bill-actions-row {
@@ -1576,11 +1710,37 @@
         </div>
 
         <div class="payer-strip" id="payerSummaryStrip"></div>
+
+        <div class="settlement-box hidden" id="settlementBox">
+          <div class="settlement-header">
+            <span class="settlement-title">Split Settlement</span>
+            <span class="settlement-note">Paid bills • equal split</span>
+          </div>
+          <div class="settlement-list" id="settlementList"></div>
+        </div>
+
+        <button type="button" class="summary-share-btn" id="copySummaryBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>Copy Summary for WhatsApp</span>
+        </button>
       </div>
     </section>
 
     <!-- Filters -->
     <section class="filters" aria-label="Filter Bills">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
+        <input type="search" class="search-input" id="searchInput" placeholder="Search bill name, category, or payer…" aria-label="Search bills" />
+        <button type="button" class="search-clear hidden" id="searchClearBtn" aria-label="Clear search">×</button>
+      </div>
       <div class="pill-row" id="statusFilters">
         <button class="filter-pill active" data-status="All">All</button>
         <button class="filter-pill" data-status="Unpaid">Unpaid</button>
@@ -1980,6 +2140,7 @@
       let apiUrl = '';
       let activeStatus = 'All';
       let activeCategory = 'All';
+      let searchQuery = '';
       let selectedMonth = currentMonthYM();
       let viewAllMonths = false;
       let isSyncing = false;
@@ -2016,6 +2177,11 @@
         paidAmount: $('paidAmount'),
         unpaidAmount: $('unpaidAmount'),
         payerSummaryStrip: $('payerSummaryStrip'),
+        settlementBox: $('settlementBox'),
+        settlementList: $('settlementList'),
+        copySummaryBtn: $('copySummaryBtn'),
+        searchInput: $('searchInput'),
+        searchClearBtn: $('searchClearBtn'),
         statusFilters: $('statusFilters'),
         categoryFilterSelect: $('categoryFilterSelect'),
         manageCatsShortcutBtn: $('manageCatsShortcutBtn'),
@@ -2212,9 +2378,25 @@
         };
       }
 
+      function daysUntilDue(bill) {
+        if (bill.Status === 'Paid' || !bill.TarikhAkhir) return null;
+        const today = todayISO();
+        const [ty, tm, td] = today.split('-').map(Number);
+        const [by, bm, bd] = String(bill.TarikhAkhir).split('-').map(Number);
+        if (!by || !bm || !bd) return null;
+        const tMs = Date.UTC(ty, tm - 1, td);
+        const bMs = Date.UTC(by, bm - 1, bd);
+        return Math.round((bMs - tMs) / 86400000);
+      }
+
       function isOverdue(bill) {
-        if (bill.Status === 'Paid' || !bill.TarikhAkhir) return false;
-        return bill.TarikhAkhir < todayISO();
+        const d = daysUntilDue(bill);
+        return d !== null && d < 0;
+      }
+
+      function isDueSoon(bill) {
+        const d = daysUntilDue(bill);
+        return d !== null && d >= 0 && d <= 3;
       }
 
       function generateId() {
@@ -2604,6 +2786,11 @@
               if (res.status !== 'ok' && !String(res.message || '').toLowerCase().includes('not found')) {
                 throw new Error(res.message || 'Failed to delete bill.');
               }
+            } else if (job.action === 'saveSettings') {
+              const res = await apiPost({ action: 'saveSettings', settings: job.settings });
+              if (res.status !== 'ok') {
+                throw new Error(res.message || 'Failed to sync profile settings.');
+              }
             }
             pendingQueue.shift();
             saveQueueLocal();
@@ -2615,6 +2802,30 @@
           }
           bills = Array.isArray(data.bills) ? data.bills.map(normalizeBill) : [];
           saveBillsLocal();
+
+          // Sync household profile (members & address) from Google Sheets
+          if (data.settings && typeof data.settings === 'object') {
+            if (Array.isArray(data.settings.members) && data.settings.members.length > 0) {
+              members = data.settings.members.map((m) => String(m).trim()).filter(Boolean);
+              saveMembersLocal();
+            }
+            if (typeof data.settings.address === 'string') {
+              houseAddress = data.settings.address.trim();
+              saveAddressLocal();
+            }
+            if (Array.isArray(data.settings.customCategories)) {
+              customCategories = data.settings.customCategories
+                .filter((c) => c && c.name)
+                .map((c) => ({
+                  name: String(c.name).trim(),
+                  icon: String(c.icon || '🏷️'),
+                  bg: String(c.bg || '#E2E8F0'),
+                  custom: true
+                }));
+              saveCustomCategoriesLocal();
+            }
+          }
+
           if (!viewAllMonths) {
             ensureRecurringBillsForMonth(selectedMonth, { silent: true });
           }
@@ -2687,6 +2898,7 @@
         const bg = palette[customCategories.length % palette.length];
         customCategories.push({ name, icon: '🏷️', bg, custom: true });
         saveCustomCategoriesLocal();
+        syncSettingsToCloud({ customCategories: [...customCategories] });
         renderCategoryUI();
         showToast(`Added category "${name}".`, 'success');
         return name;
@@ -2695,6 +2907,7 @@
       function removeCustomCategory(name) {
         customCategories = customCategories.filter((c) => c.name !== name);
         saveCustomCategoriesLocal();
+        syncSettingsToCloud({ customCategories: [...customCategories] });
         if (activeCategory === name) activeCategory = 'All';
         renderCategoryUI();
         renderBillList();
@@ -2719,10 +2932,27 @@
         }
       }
 
+      async function syncSettingsToCloud(partial) {
+        if (!apiUrl) return;
+        const payload = { action: 'saveSettings', settings: partial };
+        if (!navigator.onLine) {
+          enqueueAction(payload);
+          return;
+        }
+        try {
+          const res = await apiPost(payload);
+          if (res.status !== 'ok') throw new Error(res.message || 'Failed to sync settings.');
+        } catch (err) {
+          enqueueAction(payload);
+          showToast('Profile saved offline. Will sync automatically.', 'warn');
+        }
+      }
+
       function saveAddress() {
         houseAddress = els.houseAddressInput.value.trim();
         saveAddressLocal();
         renderAddressUI();
+        syncSettingsToCloud({ address: houseAddress });
         showToast(houseAddress ? 'House address saved.' : 'House address cleared.', houseAddress ? 'success' : '');
       }
 
@@ -2916,15 +3146,161 @@
           `;
         }).join('');
         els.payerSummaryStrip.innerHTML = stripHtml;
+
+        // Split Settlement Calculator (Who Owes Whom — based on Paid bills)
+        renderSettlement(scopedBills);
+      }
+
+      function computeSettlement(scopedBills) {
+        if (members.length < 2) return [];
+        const n = members.length;
+        const balances = new Map();
+        members.forEach((m) => balances.set(m, 0));
+
+        let hasMemberPaid = false;
+        for (const b of scopedBills) {
+          if (b.Status !== 'Paid') continue;
+          const payer = b.Pembayar || SHARED_LABEL;
+          if (!balances.has(payer)) continue; // Skip Shared or removed members
+          const amt = Number(b.Jumlah) || 0;
+          if (amt <= 0) continue;
+          hasMemberPaid = true;
+          const share = amt / n;
+          members.forEach((m) => {
+            balances.set(m, balances.get(m) + (m === payer ? amt - share : -share));
+          });
+        }
+
+        if (!hasMemberPaid) return [];
+
+        const debtors = [];
+        const creditors = [];
+        balances.forEach((bal, name) => {
+          const rounded = Math.round(bal * 100) / 100;
+          if (rounded < -0.01) debtors.push({ name, amt: -rounded });
+          else if (rounded > 0.01) creditors.push({ name, amt: rounded });
+        });
+
+        debtors.sort((a, b) => b.amt - a.amt);
+        creditors.sort((a, b) => b.amt - a.amt);
+
+        const transfers = [];
+        let i = 0;
+        let j = 0;
+        while (i < debtors.length && j < creditors.length) {
+          const pay = Math.min(debtors[i].amt, creditors[j].amt);
+          if (pay > 0.01) {
+            transfers.push({
+              from: debtors[i].name,
+              to: creditors[j].name,
+              amount: Math.round(pay * 100) / 100
+            });
+          }
+          debtors[i].amt -= pay;
+          creditors[j].amt -= pay;
+          if (debtors[i].amt <= 0.01) i++;
+          if (creditors[j].amt <= 0.01) j++;
+        }
+        return transfers;
+      }
+
+      function renderSettlement(scopedBills) {
+        if (members.length < 2) {
+          els.settlementBox.classList.add('hidden');
+          return;
+        }
+        els.settlementBox.classList.remove('hidden');
+        const transfers = computeSettlement(scopedBills);
+        if (transfers.length === 0) {
+          els.settlementList.innerHTML = `<div class="settlement-settled">All settled ✓</div>`;
+          return;
+        }
+        els.settlementList.innerHTML = transfers.map((t) => `
+          <div class="settlement-row">
+            <span><strong>${escapeHtml(t.from)}</strong> owes <strong>${escapeHtml(t.to)}</strong></span>
+            <span class="settlement-amt tabular">${formatRM(t.amount)}</span>
+          </div>
+        `).join('');
+      }
+
+      async function copyMonthlySummary() {
+        const scopedBills = getBillsInScope();
+        const scopeLabel = viewAllMonths ? 'All Months' : formatMonthTitle(selectedMonth);
+        let total = 0;
+        let paid = 0;
+        let unpaid = 0;
+        const unpaidItems = [];
+
+        for (const b of scopedBills) {
+          const amt = Number(b.Jumlah) || 0;
+          total += amt;
+          if (b.Status === 'Paid') paid += amt;
+          else {
+            unpaid += amt;
+            unpaidItems.push(b);
+          }
+        }
+        const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+
+        const lines = [];
+        lines.push(`🏠 *RumahPay — ${scopeLabel}*`);
+        if (houseAddress) lines.push(`📍 ${houseAddress}`);
+        lines.push('');
+        lines.push(`Total: ${formatRM(total)} (${pct}% paid)`);
+        lines.push(`✅ Paid: ${formatRM(paid)}`);
+        lines.push(`⏳ Unpaid: ${formatRM(unpaid)}`);
+
+        if (unpaidItems.length > 0) {
+          lines.push('');
+          lines.push('*Unpaid Bills:*');
+          unpaidItems
+            .sort((a, b) => String(a.TarikhAkhir || '').localeCompare(String(b.TarikhAkhir || '')))
+            .forEach((b) => {
+              lines.push(`• ${b.NamaBil} — ${formatRM(b.Jumlah)} (due ${formatDate(b.TarikhAkhir)}, ${b.Pembayar})`);
+            });
+        }
+
+        const transfers = computeSettlement(scopedBills);
+        if (transfers.length > 0) {
+          lines.push('');
+          lines.push('*Split Settlement (Paid bills):*');
+          transfers.forEach((t) => {
+            lines.push(`• ${t.from} → ${t.to}: ${formatRM(t.amount)}`);
+          });
+        }
+
+        const text = lines.join('\n');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast('Summary copied! Ready to paste in WhatsApp.', 'success');
+        } catch (err) {
+          showToast('Could not copy summary.', 'error');
+        }
       }
 
       function getFilteredBills() {
+        const q = searchQuery.trim().toLowerCase();
         return getBillsInScope()
           .filter((b) => {
             if (activeStatus === 'Unpaid' && b.Status !== 'Unpaid') return false;
             if (activeStatus === 'Paid' && b.Status !== 'Paid') return false;
             if (activeStatus === 'Overdue' && !isOverdue(b)) return false;
             if (activeCategory !== 'All' && b.Kategori !== activeCategory) return false;
+            if (q) {
+              const hay = `${b.NamaBil} ${b.Kategori} ${b.Pembayar} ${b.TarikhAkhir}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
             return true;
           })
           .sort((a, b) => {
@@ -2956,13 +3332,16 @@
         const html = filtered.map((bill) => {
           const cat = getCategoryMeta(bill.Kategori);
           const paid = bill.Status === 'Paid';
-          const overdue = isOverdue(bill);
+          const dueDays = daysUntilDue(bill);
+          const overdue = dueDays !== null && dueDays < 0;
+          const dueSoon = dueDays !== null && dueDays >= 0 && dueDays <= 3;
+          const dueSoonText = dueDays === 0 ? 'Due today' : `Due in ${dueDays}d`;
           const payerStyle = getMemberStyle(bill.Pembayar);
           const validReceipt = safeUrl(bill.ResitURL);
           const isRecurring = bill.Recurrence && bill.Recurrence !== 'None';
 
           return `
-            <article class="bill-card ${paid ? 'is-paid' : ''} ${overdue ? 'is-overdue' : ''}" data-id="${escapeHtml(bill.ID)}">
+            <article class="bill-card ${paid ? 'is-paid' : ''} ${overdue ? 'is-overdue' : (dueSoon ? 'is-due-soon' : '')}" data-id="${escapeHtml(bill.ID)}">
               <div class="cat-badge" style="background:${cat.bg};" aria-hidden="true">${cat.icon}</div>
               <div class="bill-body" role="button" tabindex="0" data-action="edit" data-id="${escapeHtml(bill.ID)}">
                 <div class="bill-top">
@@ -2975,7 +3354,7 @@
                   <span>${formatDate(bill.TarikhAkhir)}</span>
                   <span class="chip" style="background:${payerStyle.bg};color:${payerStyle.text};">${escapeHtml(bill.Pembayar)}</span>
                   ${isRecurring ? `<span class="chip chip-recurring">↻ ${escapeHtml(bill.Recurrence)}</span>` : ''}
-                  ${overdue ? '<span class="chip chip-overdue">Overdue</span>' : ''}
+                  ${overdue ? '<span class="chip chip-overdue">Overdue</span>' : (dueSoon ? `<span class="chip chip-due-soon">${dueSoonText}</span>` : '')}
                 </div>
                 <div class="bill-actions-row">
                   <button type="button" class="status-toggle ${paid ? 'paid' : 'unpaid'}" data-action="toggle-status" data-id="${escapeHtml(bill.ID)}">
@@ -3021,6 +3400,7 @@
         saveMembersLocal();
         els.newMemberInput.value = '';
         renderAll();
+        syncSettingsToCloud({ members: [...members] });
         showToast(`Added "${name}" to household.`, 'success');
       }
 
@@ -3032,6 +3412,7 @@
         members = members.filter((m) => m !== name);
         saveMembersLocal();
         renderAll();
+        syncSettingsToCloud({ members: [...members] });
         showToast(`Removed "${name}".`);
       }
 
@@ -3445,6 +3826,23 @@
           const btn = e.target.closest('[data-remove-member]');
           if (!btn) return;
           removeMember(btn.dataset.removeMember);
+        });
+
+        // Copy summary button
+        els.copySummaryBtn.addEventListener('click', copyMonthlySummary);
+
+        // Search bar
+        els.searchInput.addEventListener('input', () => {
+          searchQuery = els.searchInput.value;
+          els.searchClearBtn.classList.toggle('hidden', !searchQuery);
+          renderBillList();
+        });
+        els.searchClearBtn.addEventListener('click', () => {
+          searchQuery = '';
+          els.searchInput.value = '';
+          els.searchClearBtn.classList.add('hidden');
+          renderBillList();
+          els.searchInput.focus();
         });
 
         // Filters
