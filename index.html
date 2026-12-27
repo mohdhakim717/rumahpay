@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0F766E" />
+  <meta name="theme-color" content="#1C3833" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RumahPay" />
   <meta name="description" content="Offline-capable shared household bill tracker." />
   <title>RumahPay — Shared Household Bills</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Cpath d='M32 14L14 28v21a3 3 0 003 3h30a3 3 0 003-3V28L32 14z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='23' y='32' width='18' height='12' rx='2.5' fill='%2314B8A6' stroke='%23FFFFFF' stroke-width='2.5'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F766E'/%3E%3Cpath d='M96 42L42 84v62a10 10 0 0010 10h88a10 10 0 0010-10V84L96 42z' fill='none' stroke='%23FFFFFF' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='68' y='96' width='56' height='36' rx='8' fill='%2314B8A6' stroke='%23FFFFFF' stroke-width='8'/%3E%3Ccircle cx='108' cy='114' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C3833'/%3E%3Cpath d='M32 14L14 28v21a3 3 0 003 3h30a3 3 0 003-3V28L32 14z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='23' y='32' width='18' height='12' rx='2.5' fill='%23C2784A' stroke='%23FFFFFF' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231C3833'/%3E%3Cpath d='M96 42L42 84v62a10 10 0 0010 10h88a10 10 0 0010-10V84L96 42z' fill='none' stroke='%23FFFFFF' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='68' y='96' width='56' height='36' rx='8' fill='%23C2784A' stroke='%23FFFFFF' stroke-width='8'/%3E%3Ccircle cx='108' cy='114' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #F6F4F0;
@@ -1200,6 +1200,82 @@
     .chip-overdue { background: var(--overdue-soft); color: var(--overdue); }
     .chip-due-soon { background: #FEF3C7; color: #92400E; }
     .chip-recurring { background: #F0FDFA; color: var(--primary-text); border: 1px solid #99F6E4; }
+    .chip-split { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; }
+
+    /* Live Split Preview in Add/Edit Bill Modal */
+    .split-preview-bar {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      color: #312E81;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .split-preview-amt {
+      font-weight: 800;
+      color: #3730A3;
+      white-space: nowrap;
+    }
+
+    /* Per-person split sub-row in Settlement / Dashboard */
+    .split-summary-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 9px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      color: #312E81;
+      font-size: 12px;
+    }
+
+    .settlement-person-card {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .settlement-person-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .to-pay-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .to-pay-badge.due {
+      background: var(--unpaid-soft);
+      color: #92400E;
+    }
+
+    .to-pay-badge.clear {
+      background: var(--paid-soft);
+      color: #065F46;
+    }
 
     .bill-actions-row {
       margin-top: 6px;
@@ -1907,9 +1983,10 @@
 
         <div class="settlement-box hidden" id="settlementBox">
           <div class="settlement-header">
-            <span class="settlement-title">Full Payment Contribution</span>
-            <span class="settlement-note">Paid in full • no split/owes</span>
+            <span class="settlement-title">Per-Person &amp; Split Breakdown</span>
+            <span class="settlement-note" id="settlementNote">Own full + Shared split</span>
           </div>
+          <div id="splitBannerWrap"></div>
           <div class="settlement-list" id="settlementList"></div>
         </div>
 
@@ -2029,6 +2106,10 @@
         <div class="field">
           <label class="label">Payer</label>
           <div class="payer-options" id="payerSelector"></div>
+          <div class="split-preview-bar hidden" id="splitPreviewBar">
+            <span id="splitPreviewLabel">Split equally among 2 people</span>
+            <span class="split-preview-amt tabular" id="splitPreviewAmt">RM 0.00 / person</span>
+          </div>
         </div>
 
         <div class="field">
@@ -2387,6 +2468,8 @@
         unpaidAmount: $('unpaidAmount'),
         payerSummaryStrip: $('payerSummaryStrip'),
         settlementBox: $('settlementBox'),
+        settlementNote: $('settlementNote'),
+        splitBannerWrap: $('splitBannerWrap'),
         settlementList: $('settlementList'),
         copySummaryBtn: $('copySummaryBtn'),
         searchInput: $('searchInput'),
@@ -2416,6 +2499,9 @@
         billAmount: $('billAmount'),
         billDueDate: $('billDueDate'),
         payerSelector: $('payerSelector'),
+        splitPreviewBar: $('splitPreviewBar'),
+        splitPreviewLabel: $('splitPreviewLabel'),
+        splitPreviewAmt: $('splitPreviewAmt'),
         statusSelector: $('statusSelector'),
         recurrenceSelector: $('recurrenceSelector'),
         cameraBtn: $('cameraBtn'),
@@ -3176,13 +3262,16 @@
         const payload = { action: 'saveSettings', settings: partial };
         if (!navigator.onLine) {
           enqueueAction(payload);
+          scheduleAutoSync();
           return;
         }
         try {
           const res = await apiPost(payload);
           if (res.status !== 'ok') throw new Error(res.message || 'Failed to sync settings.');
+          scheduleAutoSync();
         } catch (err) {
           enqueueAction(payload);
+          scheduleAutoSync();
           showToast('Profile saved offline. Will sync automatically.', 'warn');
         }
       }
@@ -3211,6 +3300,22 @@
         }).join('');
       }
 
+      function updateSplitPreview() {
+        if (!els.splitPreviewBar) return;
+        if (formPayer !== SHARED_LABEL) {
+          els.splitPreviewBar.classList.add('hidden');
+          return;
+        }
+        const count = Math.max(1, members.length);
+        const rawAmt = parseFloat(els.billAmount.value);
+        const validAmt = Number.isFinite(rawAmt) && rawAmt > 0 ? rawAmt : 0;
+        const perPerson = validAmt / count;
+        els.splitPreviewLabel.textContent =
+          `Split equally (${count} ${count === 1 ? 'person' : 'people'})`;
+        els.splitPreviewAmt.textContent = `${formatRM(perPerson)} / person`;
+        els.splitPreviewBar.classList.remove('hidden');
+      }
+
       function renderPayerSelector(selectedPayer) {
         const options = [...members];
         if (selectedPayer && selectedPayer !== SHARED_LABEL && !options.includes(selectedPayer)) {
@@ -3224,13 +3329,17 @@
           const activeStyle = isActive
             ? `background:${style.bg};color:${style.text};border-color:${style.dot};`
             : '';
+          const label = name === SHARED_LABEL
+            ? `${SHARED_LABEL} (Split ÷${Math.max(1, members.length)})`
+            : name;
           return `
             <button type="button" class="payer-pill-btn ${isActive ? 'active' : ''}" data-payer="${escapeHtml(name)}" style="${activeStyle}">
               <span class="payer-dot" style="background:${style.dot};"></span>
-              <span>${escapeHtml(name)}</span>
+              <span>${escapeHtml(label)}</span>
             </button>
           `;
         }).join('');
+        updateSplitPreview();
       }
 
       // Recurring Bill Auto-Generation (Option A: generate when viewing a month)
@@ -3373,8 +3482,12 @@
         els.progressBar.setAttribute('aria-valuenow', String(pct));
 
         // Dynamic breakdown cards for every member + Shared (+ any legacy payer with bills)
+        const memberCount = Math.max(1, members.length);
         const stripHtml = Array.from(totalsByPayer.entries()).map(([name, amt]) => {
           const style = getMemberStyle(name);
+          const subLine = name === SHARED_LABEL && amt > 0
+            ? `<div style="font-size:10.5px;color:var(--text-muted);font-weight:600;margin-top:1px;" class="tabular">${formatRM(amt / memberCount)} / pax</div>`
+            : '';
           return `
             <div class="payer-mini">
               <div class="payer-mini-label" style="color:${style.text};">
@@ -3382,48 +3495,151 @@
                 <span>${escapeHtml(name)}</span>
               </div>
               <div class="payer-mini-val tabular">${formatRM(amt)}</div>
+              ${subLine}
             </div>
           `;
         }).join('');
         els.payerSummaryStrip.innerHTML = stripHtml;
 
-      function computeFullPaymentSummary(scopedBills) {
-        const totals = new Map();
-        members.forEach((m) => totals.set(m, 0));
-        totals.set(SHARED_LABEL, 0);
+        renderSettlement(scopedBills);
+      }
 
-        let totalPaid = 0;
+      /**
+       * Computes each person's payment breakdown:
+       * - Individual bills assigned to a member are paid 100% in full by that member (no split/owes).
+       * - "Shared" bills are split equally across all configured household members (amount / members.length).
+       */
+      function computePerPersonBreakdown(scopedBills) {
+        const memberCount = Math.max(1, members.length);
+        let sharedPaid = 0;
+        let sharedUnpaid = 0;
+        let sharedCount = 0;
+
+        const personMap = new Map();
+        members.forEach((m) => {
+          personMap.set(m, {
+            name: m,
+            ownPaid: 0,
+            ownUnpaid: 0,
+            ownCount: 0
+          });
+        });
+
         for (const b of scopedBills) {
-          if (b.Status !== 'Paid') continue;
           const amt = Number(b.Jumlah) || 0;
           if (amt <= 0) continue;
+          const isPaid = b.Status === 'Paid';
           const payer = b.Pembayar || SHARED_LABEL;
-          totals.set(payer, (totals.get(payer) || 0) + amt);
-          totalPaid += amt;
+
+          if (payer === SHARED_LABEL) {
+            sharedCount++;
+            if (isPaid) sharedPaid += amt;
+            else sharedUnpaid += amt;
+          } else {
+            if (!personMap.has(payer)) {
+              personMap.set(payer, {
+                name: payer,
+                ownPaid: 0,
+                ownUnpaid: 0,
+                ownCount: 0,
+                legacy: true
+              });
+            }
+            const entry = personMap.get(payer);
+            entry.ownCount++;
+            if (isPaid) entry.ownPaid += amt;
+            else entry.ownUnpaid += amt;
+          }
         }
-        return { totals, totalPaid };
+
+        const sharedTotal = sharedPaid + sharedUnpaid;
+        const sharedPaidPerPerson = sharedPaid / memberCount;
+        const sharedUnpaidPerPerson = sharedUnpaid / memberCount;
+        const sharedTotalPerPerson = sharedTotal / memberCount;
+
+        const people = Array.from(personMap.values()).map((p) => {
+          const getsSplit = !p.legacy;
+          const splitPaid = getsSplit ? sharedPaidPerPerson : 0;
+          const splitUnpaid = getsSplit ? sharedUnpaidPerPerson : 0;
+          const splitTotal = getsSplit ? sharedTotalPerPerson : 0;
+          const totalPaid = p.ownPaid + splitPaid;
+          const totalToPay = p.ownUnpaid + splitUnpaid;
+          const grandTotal = totalPaid + totalToPay;
+          return {
+            ...p,
+            splitPaid,
+            splitUnpaid,
+            splitTotal,
+            totalPaid,
+            totalToPay,
+            grandTotal
+          };
+        });
+
+        return {
+          memberCount,
+          sharedCount,
+          sharedPaid,
+          sharedUnpaid,
+          sharedTotal,
+          sharedPaidPerPerson,
+          sharedUnpaidPerPerson,
+          sharedTotalPerPerson,
+          people
+        };
       }
 
       function renderSettlement(scopedBills) {
-        const { totals, totalPaid } = computeFullPaymentSummary(scopedBills);
+        const info = computePerPersonBreakdown(scopedBills);
         els.settlementBox.classList.remove('hidden');
+        els.settlementNote.textContent =
+          `Own 100% + Shared ÷ ${info.memberCount} ${info.memberCount === 1 ? 'person' : 'people'}`;
 
-        if (totalPaid <= 0) {
-          els.settlementList.innerHTML = `<div class="settlement-settled" style="color:var(--text-muted);">No paid bills recorded yet.</div>`;
+        if (scopedBills.length === 0) {
+          els.splitBannerWrap.innerHTML = '';
+          els.settlementList.innerHTML =
+            `<div class="settlement-settled" style="color:var(--text-muted);">No bills in this period.</div>`;
           return;
         }
 
-        const entries = Array.from(totals.entries()).filter(([, amt]) => amt > 0);
-        els.settlementList.innerHTML = entries.map(([name, amt]) => {
-          const pct = Math.round((amt / totalPaid) * 100);
-          const style = getMemberStyle(name);
+        if (info.sharedTotal > 0) {
+          const unpaidNote = info.sharedUnpaid > 0
+            ? `${formatRM(info.sharedUnpaidPerPerson)} / person unpaid`
+            : `All paid ✓`;
+          els.splitBannerWrap.innerHTML = `
+            <div class="split-summary-banner">
+              <div>
+                <strong>Shared Split (÷${info.memberCount})</strong>
+                <div style="font-size:11px;opacity:0.85;">Total ${formatRM(info.sharedTotal)} • ${unpaidNote}</div>
+              </div>
+              <div style="text-align:right;font-weight:800;" class="tabular">
+                ${formatRM(info.sharedTotalPerPerson)}<span style="font-size:10.5px;font-weight:600;"> / person</span>
+              </div>
+            </div>
+          `;
+        } else {
+          els.splitBannerWrap.innerHTML = '';
+        }
+
+        els.settlementList.innerHTML = info.people.map((p) => {
+          const style = getMemberStyle(p.name);
+          const hasDue = p.totalToPay > 0.005;
+          const badgeHtml = hasDue
+            ? `<span class="to-pay-badge due tabular">To pay: ${formatRM(p.totalToPay)}</span>`
+            : `<span class="to-pay-badge clear tabular">Paid ✓ (${formatRM(p.totalPaid)})</span>`;
           return `
-            <div class="settlement-row">
-              <span style="display:inline-flex;align-items:center;gap:6px;">
-                <span class="payer-dot" style="background:${style.dot};"></span>
-                <span><strong>${escapeHtml(name)}</strong> paid full</span>
-              </span>
-              <span class="settlement-amt tabular">${formatRM(amt)} <span style="font-weight:600;color:var(--text-muted);">(${pct}%)</span></span>
+            <div class="settlement-person-card">
+              <div class="settlement-row">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="payer-dot" style="background:${style.dot};"></span>
+                  <strong>${escapeHtml(p.name)}</strong>
+                </span>
+                <span class="settlement-amt tabular">${formatRM(p.grandTotal)}</span>
+              </div>
+              <div class="settlement-person-sub">
+                <span class="tabular">Own: ${formatRM(p.ownPaid + p.ownUnpaid)} + Split: ${formatRM(p.splitTotal)}</span>
+                ${badgeHtml}
+              </div>
             </div>
           `;
         }).join('');
@@ -3431,45 +3647,64 @@
 
       function renderUserPayments() {
         const scopedBills = getBillsInScope();
-        const groups = new Map();
-        members.forEach((m) => groups.set(m, []));
-        groups.set(SHARED_LABEL, []);
+        const info = computePerPersonBreakdown(scopedBills);
+        const sharedBills = scopedBills.filter((b) => (b.Pembayar || SHARED_LABEL) === SHARED_LABEL);
 
-        for (const b of scopedBills) {
-          const payer = b.Pembayar || SHARED_LABEL;
-          if (!groups.has(payer)) groups.set(payer, []);
-          groups.get(payer).push(b);
-        }
+        els.listTitle.textContent = 'Payments by Person';
+        els.listCount.textContent = `${info.people.length} ${info.people.length === 1 ? 'person' : 'people'}`;
 
-        const entries = Array.from(groups.entries());
-        els.listTitle.textContent = 'Payments by User';
-        els.listCount.textContent = `${entries.length} profiles`;
+        const sharedBannerHtml = info.sharedTotal > 0 ? `
+          <article class="user-card" style="background:#F8FAFF;border-color:#C7D2FE;">
+            <div class="user-card-head" style="margin-bottom:6px;">
+              <div class="user-card-id">
+                <div class="user-avatar" style="background:${SHARED_STYLE.bg};color:${SHARED_STYLE.text};">÷${info.memberCount}</div>
+                <div>
+                  <div class="user-card-name">Shared Bills Pool</div>
+                  <div class="user-card-count">${billWord(sharedBills.length)} split across ${info.memberCount} ${info.memberCount === 1 ? 'person' : 'people'}</div>
+                </div>
+              </div>
+              <div class="user-card-total tabular">
+                ${formatRM(info.sharedTotalPerPerson)}
+                <div style="font-size:11px;font-weight:600;color:var(--text-secondary);">per person</div>
+              </div>
+            </div>
+            <div class="user-card-stats" style="margin-bottom:0;">
+              <div class="user-stat-pill paid"><span>Paid / pax</span><span class="tabular">${formatRM(info.sharedPaidPerPerson)}</span></div>
+              <div class="user-stat-pill unpaid"><span>To pay / pax</span><span class="tabular">${formatRM(info.sharedUnpaidPerPerson)}</span></div>
+            </div>
+          </article>
+        ` : '';
 
-        const html = entries.map(([name, items]) => {
+        const html = info.people.map((person) => {
+          const name = person.name;
           const style = getMemberStyle(name);
-          const initial = name === SHARED_LABEL ? '⌂' : escapeHtml(name.slice(0, 1).toUpperCase());
-          let paid = 0;
-          let unpaid = 0;
-          for (const b of items) {
-            const amt = Number(b.Jumlah) || 0;
-            if (b.Status === 'Paid') paid += amt;
-            else unpaid += amt;
-          }
-          const total = paid + unpaid;
-          const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+          const initial = escapeHtml(name.slice(0, 1).toUpperCase());
+          const ownBills = scopedBills.filter((b) => (b.Pembayar || SHARED_LABEL) === name);
+          const combinedItems = [
+            ...ownBills.map((b) => ({ bill: b, isSplit: false, shareAmt: Number(b.Jumlah) || 0 })),
+            ...(!person.legacy
+              ? sharedBills.map((b) => ({
+                  bill: b,
+                  isSplit: true,
+                  shareAmt: (Number(b.Jumlah) || 0) / info.memberCount
+                }))
+              : [])
+          ].sort((a, b) => String(a.bill.TarikhAkhir || '').localeCompare(String(b.bill.TarikhAkhir || '')));
 
-          const miniBillsHtml = items.length > 0
-            ? items
-                .sort((a, b) => String(a.TarikhAkhir || '').localeCompare(String(b.TarikhAkhir || '')))
-                .map((b) => `
-                  <div class="user-mini-bill" data-action="edit" data-id="${escapeHtml(b.ID)}">
-                    <div class="user-mini-bill-left">
-                      <span>${b.Status === 'Paid' ? '✅' : '⏳'}</span>
-                      <span class="user-mini-bill-name">${escapeHtml(b.NamaBil)}</span>
-                    </div>
-                    <span class="user-mini-bill-amt tabular">${formatRM(b.Jumlah)}</span>
+          const total = person.grandTotal;
+          const pct = total > 0 ? Math.min(100, Math.round((person.totalPaid / total) * 100)) : 0;
+
+          const miniBillsHtml = combinedItems.length > 0
+            ? combinedItems.map(({ bill: b, isSplit, shareAmt }) => `
+                <div class="user-mini-bill" data-action="edit" data-id="${escapeHtml(b.ID)}">
+                  <div class="user-mini-bill-left">
+                    <span>${b.Status === 'Paid' ? '✅' : '⏳'}</span>
+                    <span class="user-mini-bill-name">${escapeHtml(b.NamaBil)}</span>
+                    ${isSplit ? `<span class="chip chip-split" style="padding:1px 6px;font-size:10px;">Split 1/${info.memberCount}</span>` : ''}
                   </div>
-                `).join('')
+                  <span class="user-mini-bill-amt tabular">${formatRM(shareAmt)}</span>
+                </div>
+              `).join('')
             : `<div style="font-size:12px;color:var(--text-muted);padding-top:4px;">No bills assigned for this period.</div>`;
 
           return `
@@ -3479,24 +3714,27 @@
                   <div class="user-avatar" style="background:${style.bg};color:${style.text};">${initial}</div>
                   <div>
                     <div class="user-card-name">${escapeHtml(name)}</div>
-                    <div class="user-card-count">${billWord(items.length)} • ${pct}% paid</div>
+                    <div class="user-card-count">Own ${formatRM(person.ownPaid + person.ownUnpaid)} + Split ${formatRM(person.splitTotal)}</div>
                   </div>
                 </div>
-                <div class="user-card-total tabular">${formatRM(total)}</div>
+                <div class="user-card-total tabular">
+                  ${formatRM(total)}
+                  <div style="font-size:11px;font-weight:600;color:var(--text-muted);">${pct}% paid</div>
+                </div>
               </div>
               <div class="progress-track" style="height:6px;margin:0 0 10px;">
                 <div class="progress-fill" style="width:${pct}%;background:${style.dot};"></div>
               </div>
               <div class="user-card-stats">
-                <div class="user-stat-pill paid"><span>Paid</span><span class="tabular">${formatRM(paid)}</span></div>
-                <div class="user-stat-pill unpaid"><span>Unpaid</span><span class="tabular">${formatRM(unpaid)}</span></div>
+                <div class="user-stat-pill paid"><span>Paid</span><span class="tabular">${formatRM(person.totalPaid)}</span></div>
+                <div class="user-stat-pill unpaid"><span>To Pay</span><span class="tabular">${formatRM(person.totalToPay)}</span></div>
               </div>
               <div class="user-mini-bills">${miniBillsHtml}</div>
             </article>
           `;
         }).join('');
 
-        els.userPaymentContainer.innerHTML = `<div class="user-summary-list">${html}</div>`;
+        els.userPaymentContainer.innerHTML = `<div class="user-summary-list">${sharedBannerHtml}${html}</div>`;
       }
 
       async function copyMonthlySummary() {
@@ -3517,6 +3755,7 @@
           }
         }
         const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+        const info = computePerPersonBreakdown(scopedBills);
 
         const lines = [];
         lines.push(`🏠 *RumahPay — ${scopeLabel}*`);
@@ -3526,15 +3765,19 @@
         lines.push(`✅ Paid: ${formatRM(paid)}`);
         lines.push(`⏳ Unpaid: ${formatRM(unpaid)}`);
 
-        const { totals, totalPaid } = computeFullPaymentSummary(scopedBills);
-        if (totalPaid > 0) {
+        if (info.sharedTotal > 0) {
           lines.push('');
-          lines.push('*Paid in Full by Member:*');
-          Array.from(totals.entries())
-            .filter(([, amt]) => amt > 0)
-            .forEach(([name, amt]) => {
-              lines.push(`• ${name}: ${formatRM(amt)}`);
-            });
+          lines.push(`*Shared Split (÷${info.memberCount} people):*`);
+          lines.push(`• Per person: ${formatRM(info.sharedTotalPerPerson)} (Unpaid: ${formatRM(info.sharedUnpaidPerPerson)} / person)`);
+        }
+
+        if (info.people.length > 0 && total > 0) {
+          lines.push('');
+          lines.push('*Amount per Person (Own Full + Shared Split):*');
+          info.people.forEach((p) => {
+            const dueStr = p.totalToPay > 0.005 ? `To pay: ${formatRM(p.totalToPay)}` : 'All paid ✓';
+            lines.push(`• ${p.name}: ${formatRM(p.grandTotal)} (${dueStr})`);
+          });
         }
 
         if (unpaidItems.length > 0) {
@@ -3543,7 +3786,9 @@
           unpaidItems
             .sort((a, b) => String(a.TarikhAkhir || '').localeCompare(String(b.TarikhAkhir || '')))
             .forEach((b) => {
-              lines.push(`• ${b.NamaBil} — ${formatRM(b.Jumlah)} (due ${formatDate(b.TarikhAkhir)}, ${b.Pembayar})`);
+              const isShared = (b.Pembayar || SHARED_LABEL) === SHARED_LABEL;
+              const splitNote = isShared ? ` — ${formatRM((Number(b.Jumlah) || 0) / info.memberCount)}/pax` : '';
+              lines.push(`• ${b.NamaBil} — ${formatRM(b.Jumlah)}${splitNote} (due ${formatDate(b.TarikhAkhir)}, ${b.Pembayar})`);
             });
         }
 
@@ -3617,6 +3862,9 @@
           const payerStyle = getMemberStyle(bill.Pembayar);
           const validReceipt = safeUrl(bill.ResitURL);
           const isRecurring = bill.Recurrence && bill.Recurrence !== 'None';
+          const isSharedBill = (bill.Pembayar || SHARED_LABEL) === SHARED_LABEL;
+          const memberCount = Math.max(1, members.length);
+          const perPersonAmt = (Number(bill.Jumlah) || 0) / memberCount;
 
           return `
             <article class="bill-card ${paid ? 'is-paid' : ''} ${overdue ? 'is-overdue' : (dueSoon ? 'is-due-soon' : '')}" data-id="${escapeHtml(bill.ID)}">
@@ -3631,6 +3879,7 @@
                   <span>•</span>
                   <span>${formatDate(bill.TarikhAkhir)}</span>
                   <span class="chip" style="background:${payerStyle.bg};color:${payerStyle.text};">${escapeHtml(bill.Pembayar)}</span>
+                  ${isSharedBill ? `<span class="chip chip-split tabular">÷${memberCount} • ${formatRM(perPersonAmt)}/pax</span>` : ''}
                   ${isRecurring ? `<span class="chip chip-recurring">↻ ${escapeHtml(bill.Recurrence)}</span>` : ''}
                   ${overdue ? '<span class="chip chip-overdue">Overdue</span>' : (dueSoon ? `<span class="chip chip-due-soon">${dueSoonText}</span>` : '')}
                 </div>
@@ -4322,13 +4571,14 @@
           }
         });
 
-        // Dynamic payer selector
+        // Dynamic payer selector & live split preview
         els.payerSelector.addEventListener('click', (e) => {
           const btn = e.target.closest('.payer-pill-btn');
           if (!btn) return;
           formPayer = btn.dataset.payer;
           renderPayerSelector(formPayer);
         });
+        els.billAmount.addEventListener('input', updateSplitPreview);
 
         // Status selector
         els.statusSelector.addEventListener('click', (e) => {
@@ -4487,7 +4737,6 @@
       // Init
       loadState();
       ensureRecurringBillsForMonth(selectedMonth, { silent: true });
-      renderCategoryUI();
       bindEvents();
       renderAll();
       registerSW();

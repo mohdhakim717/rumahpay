@@ -3,7 +3,7 @@
  * Provides PWA installability and offline-first caching for the app shell.
  */
 
-const CACHE_NAME = 'rumahpay-shell-v10';
+const CACHE_NAME = 'rumahpay-shell-v12';
 const APP_SHELL = [
   './',
   './index.html',

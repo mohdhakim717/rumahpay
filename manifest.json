@@ -11,13 +11,13 @@
   "theme_color": "#1C3833",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F766E'/%3E%3Cpath d='M96 42L42 84v62a10 10 0 0010 10h88a10 10 0 0010-10V84L96 42z' fill='none' stroke='%23FFFFFF' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='68' y='96' width='56' height='36' rx='8' fill='%2314B8A6' stroke='%23FFFFFF' stroke-width='8'/%3E%3Ccircle cx='108' cy='114' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231C3833'/%3E%3Cpath d='M96 42L42 84v62a10 10 0 0010 10h88a10 10 0 0010-10V84L96 42z' fill='none' stroke='%23FFFFFF' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='68' y='96' width='56' height='36' rx='8' fill='%23C2784A' stroke='%23FFFFFF' stroke-width='8'/%3E%3Ccircle cx='108' cy='114' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F766E'/%3E%3Cpath d='M256 112L112 224v166a26 26 0 0026 26h236a26 26 0 0026-26V224L256 112z' fill='none' stroke='%23FFFFFF' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='180' y='256' width='152' height='96' rx='20' fill='%2314B8A6' stroke='%23FFFFFF' stroke-width='20'/%3E%3Ccircle cx='288' cy='304' r='13' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231C3833'/%3E%3Cpath d='M256 112L112 224v166a26 26 0 0026 26h236a26 26 0 0026-26V224L256 112z' fill='none' stroke='%23FFFFFF' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='180' y='256' width='152' height='96' rx='20' fill='%23C2784A' stroke='%23FFFFFF' stroke-width='20'/%3E%3Ccircle cx='288' cy='304' r='13' fill='%23FFFFFF'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
